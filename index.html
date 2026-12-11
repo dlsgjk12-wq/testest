@@ -240,8 +240,6 @@
     var WORKER_BASE_URL = "https://chat-server.dlsgjk12.workers.dev";
     var WORKER_WS_URL = "wss://chat-server.dlsgjk12.workers.dev/ws";
     var OTHER_OPTION_KEY = "OTHER";
-    var BOARD_STORAGE_KEY = "enstar_reconnect_board_v1";
-    var BOARD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
     var LOGO_UNITS = [
       "fine", "Trickstar", "流星隊", "ALKALOID", "Eden", "Valkyrie",
@@ -984,33 +982,18 @@
       input.focus();
     }
 
-    /* ================= 튕긴 트친 찾기 + 내 글 상단 고정 + 댓글 로직 ================= */
-    function loadBoardPosts() {
+    /* ================= 튕긴 트친 찾기 + 내 글 상단 고정 + 댓글 로직 (Cloudflare 서버 연동) ================= */
+    async function loadBoardPosts() {
       try {
-        var raw = localStorage.getItem(BOARD_STORAGE_KEY);
-        var parsed = raw ? JSON.parse(raw) : [];
-        var now = Date.now();
-        boardPosts = Array.isArray(parsed)
-          ? parsed
-              .filter(function(p) {
-                return !p.createdAt || (now - p.createdAt) < BOARD_TTL_MS;
-              })
-              .map(function(p) {
-                return Object.assign({}, p, {
-                  comments: Array.isArray(p.comments) ? p.comments : []
-                });
-              })
-          : [];
-        saveBoardPosts();
+        var res = await fetch(WORKER_BASE_URL + "/board");
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.posts)) {
+          boardPosts = data.posts;
+          renderBoardPosts();
+        }
       } catch (e) {
-        boardPosts = [];
+        setBoardNotice(t("rtErrorNotice"));
       }
-    }
-
-    function saveBoardPosts() {
-      try {
-        localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardPosts));
-      } catch (e) {}
     }
 
     function refreshBoard() {
@@ -1022,7 +1005,6 @@
         }, 350);
       }
       loadBoardPosts();
-      renderBoardPosts();
     }
 
     function setBoardNotice(msg) {
@@ -1068,17 +1050,17 @@
       var postUnits = Array.isArray(post.units) && post.units.length ? post.units : [post.unit || OTHER_OPTION_KEY];
       var unitBadgeText = formatSelectedLabel(postUnits) || getUnitDisplayLabel(OTHER_OPTION_KEY);
       var comments = Array.isArray(post.comments) ? post.comments : [];
+      var safePostId = escapeHtml(post.id);
 
       var commentsHtml = "";
       if (!comments.length) {
-        commentsHtml =
-          '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
+        commentsHtml = '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
       } else {
         comments.forEach(function(c) {
           commentsHtml +=
             '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
-              '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
-              '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
+            '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
+            '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
             "</div>";
         });
       }
@@ -1089,27 +1071,30 @@
 
       return (
         '<article class="' + cardBorderClass + '">' +
-          '<div class="flex items-center justify-between gap-2">' +
-            '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
-              (isPinnedMine
-                ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 shrink-0"><i class="fa-solid fa-thumbtack mr-0.5 text-[9px]"></i>' + escapeHtml(t("boardPinnedTag")) + "</span>"
-                : "") +
-              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
-              '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
-            "</div>" +
-            (isMine
-              ? '<button type="button" onclick="deleteBoardPost(\'' + post.id + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
-              : "") +
-          "</div>" +
-          '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
-          '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
-            '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
-            '<div class="space-y-1.5">' + commentsHtml + "</div>" +
-            '<form onsubmit="handleAddBoardComment(event, \'' + post.id + '\')" class="flex items-center gap-1.5 pt-1">' +
-              '<input type="text" id="commentInput-' + post.id + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
-              '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
-            "</form>" +
-          "</div>" +
+        '<div class="flex items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
+        (isPinnedMine
+          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 shrink-0"><i class="fa-solid fa-thumbtack mr-0.5 text-[9px]"></i>' +
+            escapeHtml(t("boardPinnedTag")) + "</span>"
+          : "") +
+        '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
+        '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
+        "</div>" +
+        (isMine
+          ? '<button type="button" onclick="deleteBoardPost(\'' + safePostId + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' +
+            escapeHtml(t("boardDelete")) + "</button>"
+          : "") +
+        "</div>" +
+        '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
+        '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
+        '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
+        '<div class="space-y-1.5">' + commentsHtml + "</div>" +
+        '<form onsubmit="handleAddBoardComment(event, \'' + safePostId + '\')" class="flex items-center gap-1.5 pt-1">' +
+        '<input type="text" id="commentInput-' + safePostId + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
+        '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' +
+        escapeHtml(t("boardCommentSubmit")) + "</button>" +
+        "</form>" +
+        "</div>" +
         "</article>"
       );
     }
@@ -1156,7 +1141,7 @@
       listEl.innerHTML = otherHtml;
     }
 
-    function handleCreateBoardPost(event) {
+    async function handleCreateBoardPost(event) {
       event.preventDefault();
       setBoardNotice("");
 
@@ -1171,26 +1156,29 @@
       syncSelectionStateUI();
       var postUnits = selectedUnits.length ? selectedUnits.slice(0, MAX_SELECTED_UNITS) : [];
 
-      var post = {
-        id: "post-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
-        authorId: myClientId,
-        nick: myNickname,
-        units: postUnits,
-        unit: postUnits[0] || OTHER_OPTION_KEY,
-        content: content,
-        comments: [],
-        createdAt: Date.now()
-      };
-
-      boardPosts.unshift(post);
-      boardPosts = boardPosts.slice(0, 50);
-      saveBoardPosts();
-      renderBoardPosts();
-
-      contentInput.value = "";
+      try {
+        var res = await fetch(WORKER_BASE_URL + "/board", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            authorId: myClientId,
+            nick: myNickname,
+            units: postUnits,
+            content: content
+          })
+        });
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.posts)) {
+          boardPosts = data.posts;
+          renderBoardPosts();
+          contentInput.value = "";
+        }
+      } catch (e) {
+        setBoardNotice(t("rtErrorNotice"));
+      }
     }
 
-    function handleAddBoardComment(event, postId) {
+    async function handleAddBoardComment(event, postId) {
       event.preventDefault();
       var input = document.getElementById("commentInput-" + postId);
       if (!input) return;
@@ -1199,30 +1187,45 @@
 
       syncSelectionStateUI();
 
-      for (var i = 0; i < boardPosts.length; i++) {
-        if (boardPosts[i].id === postId) {
-          if (!Array.isArray(boardPosts[i].comments)) {
-            boardPosts[i].comments = [];
-          }
-          boardPosts[i].comments.push({
-            id: "cmt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5),
+      try {
+        var res = await fetch(WORKER_BASE_URL + "/board/comment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            postId: postId,
             authorId: myClientId,
             authorNick: myNickname,
-            text: text,
-            createdAt: Date.now()
-          });
-          break;
+            text: text
+          })
+        });
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.posts)) {
+          boardPosts = data.posts;
+          renderBoardPosts();
         }
+      } catch (e) {
+        setBoardNotice(t("rtErrorNotice"));
       }
-
-      saveBoardPosts();
-      renderBoardPosts();
     }
 
-    function deleteBoardPost(postId) {
-      boardPosts = boardPosts.filter(function(p) { return p.id !== postId; });
-      saveBoardPosts();
-      renderBoardPosts();
+    async function deleteBoardPost(postId) {
+      try {
+        var res = await fetch(WORKER_BASE_URL + "/board/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            postId: postId,
+            authorId: myClientId
+          })
+        });
+        var data = await res.json();
+        if (data && data.ok && Array.isArray(data.posts)) {
+          boardPosts = data.posts;
+          renderBoardPosts();
+        }
+      } catch (e) {
+        setBoardNotice(t("rtErrorNotice"));
+      }
     }
 
     /* ================= WebSocket 연결 처리 ================= */
@@ -1232,6 +1235,12 @@
       if (msg.type === "online_count") {
         onlineUserCount = Number(msg.count || 0);
         updateOnlineCountDisplay();
+        return;
+      }
+
+      if (msg.type === "board_updated" && Array.isArray(msg.posts)) {
+        boardPosts = msg.posts;
+        renderBoardPosts();
         return;
       }
 
@@ -1333,10 +1342,10 @@
       matchLangMode = savedMatchLangMode;
     }
 
-    loadBoardPosts();
     document.getElementById("langSelect").value = currentLang;
     applyLanguageTexts();
     showScreen("lobby");
+    loadBoardPosts();
     connectWebSocket();
   </script>
 </body>
