@@ -282,6 +282,7 @@
         myNickPrefix: "내 닉네임: ",
         leaveRoom: "나가기",
         connectedSuffix: "님과 연결되었어요!",
+        rejoinedNotice: "연결이 복구되어 기존 대화방에 다시 합류했어요.",
         roomEtiquetteTip: "답장이 없거나 불편한 대화가 이어지면 언제든 나가기를 눌러 새 상대를 찾아보세요.",
         typingText: "상대방이 입력 중...",
         partnerLeft: "상대방이 대화방을 나갔거나 연결이 끊겼어요.",
@@ -341,6 +342,7 @@
         myNickPrefix: "自分の表示名: ",
         leaveRoom: "退室",
         connectedSuffix: "さんとつながりました！",
+        rejoinedNotice: "接続が復帰し、元のトークルームに戻りました。",
         roomEtiquetteTip: "返信が来ない場合や不快なメッセージがあった場合は、いつでも退室して新しい相手を探せます。",
         typingText: "相手が入力中...",
         partnerLeft: "相手がトークルームから退出したか、接続が切れました。",
@@ -400,6 +402,7 @@
         myNickPrefix: "My Name: ",
         leaveRoom: "Leave",
         connectedSuffix: " connected!",
+        rejoinedNotice: "Reconnected to your active chat room.",
         roomEtiquetteTip: "If there is no reply or you feel uncomfortable, tap Leave anytime to find another P.",
         typingText: "Partner is typing...",
         partnerLeft: "Your partner left the room or lost connection.",
@@ -447,6 +450,8 @@
     var socket = null;
     var pingInterval = null;
     var reconnectTimer = null;
+    var reconnectAttempt = 0;
+    var pendingOutbox = [];
     var currentRoomId = null;
     var partnerNickname = "";
     var isChatEnded = false;
@@ -456,6 +461,7 @@
 
     var boardFilterUnit = "ALL";
     var boardPosts = [];
+    var isSubmittingPost = false;
 
     function t(key, arg) {
       var dict = I18N[currentLang] || I18N.ko;
@@ -647,10 +653,22 @@
       }
     }
 
-    function sendWs(payload) {
+    function flushPendingOutbox() {
+      if (!socket || socket.readyState !== WebSocket.OPEN || !pendingOutbox.length) return;
+      while (pendingOutbox.length > 0) {
+        var item = pendingOutbox.shift();
+        socket.send(JSON.stringify(item));
+      }
+    }
+
+    function sendWs(payload, queueIfDisconnected) {
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify(payload));
         return true;
+      }
+      if (queueIfDisconnected && !isChatEnded) {
+        pendingOutbox.push(payload);
+        connectWebSocket();
       }
       return false;
     }
@@ -660,7 +678,7 @@
       var now = Date.now();
       if (now - lastTypingSentAt < 900) return;
       lastTypingSentAt = now;
-      sendWs({ type: "typing", isTyping: true });
+      sendWs({ type: "typing", isTyping: true }, false);
     }
 
     function handleChatInputTyping() {
@@ -734,7 +752,7 @@
           lang: currentLang,
           matchLangMode: matchLangMode
         });
-      } else {
+      } else if (currentScreen === "lobby") {
         sendWs({
           type: "set_lobby",
           nick: myNickname,
@@ -824,12 +842,14 @@
       renderUnitButtons();
       renderBoardUnitGrid();
       syncSelectionStateUI();
-      sendWs({
-        type: "set_lobby",
-        nick: myNickname,
-        lang: currentLang,
-        matchLangMode: matchLangMode
-      });
+      if (currentScreen === "lobby") {
+        sendWs({
+          type: "set_lobby",
+          nick: myNickname,
+          lang: currentLang,
+          matchLangMode: matchLangMode
+        });
+      }
     }
 
     function showScreen(screen) {
@@ -870,9 +890,10 @@
       scrollChatToBottom();
     }
 
-    function enterChatRoom(roomId, peerNick) {
+    function enterChatRoom(roomId, peerNick, isRejoin) {
+      var isSameRoomRejoin = Boolean(isRejoin && currentRoomId && currentRoomId === roomId);
       currentRoomId = roomId;
-      partnerNickname = peerNick || t("defaultPartner");
+      partnerNickname = peerNick || partnerNickname || t("defaultPartner");
       isChatEnded = false;
       lastTypingSentAt = 0;
 
@@ -882,23 +903,30 @@
 
       document.getElementById("partnerNickHeader").textContent = partnerNickname;
       document.getElementById("myNickSubHeader").textContent = t("myNickPrefix") + myNickname;
-      document.getElementById("chatMessages").innerHTML = "";
       document.getElementById("chatEndedBar").classList.add("hidden");
       document.getElementById("chatInputForm").classList.remove("hidden");
       document.getElementById("chatInput").disabled = false;
       document.getElementById("sendMsgBtn").disabled = false;
-      document.getElementById("chatInput").value = "";
       showPartnerTyping(false);
       updatePartnerStatusIndicator(true);
 
-      showScreen("chat");
-      appendSystemMessage(partnerNickname + t("connectedSuffix"));
-      appendSystemMessage(t("roomEtiquetteTip"));
+      if (!isSameRoomRejoin) {
+        document.getElementById("chatMessages").innerHTML = "";
+        document.getElementById("chatInput").value = "";
+        showScreen("chat");
+        appendSystemMessage(partnerNickname + t("connectedSuffix"));
+        appendSystemMessage(t("roomEtiquetteTip"));
+      } else {
+        showScreen("chat");
+        appendSystemMessage(t("rejoinedNotice"));
+      }
+      flushPendingOutbox();
     }
 
     function markChatEnded(reasonText) {
       if (isChatEnded) return;
       isChatEnded = true;
+      pendingOutbox = [];
       showPartnerTyping(false);
       updatePartnerStatusIndicator(false);
       appendSystemMessage(reasonText || t("partnerLeft"));
@@ -936,18 +964,22 @@
     }
 
     function leaveChatRoom() {
+      pendingOutbox = [];
       sendWs({ type: "leave_room" });
       currentRoomId = null;
       partnerNickname = "";
+      isChatEnded = false;
       showScreen("lobby");
     }
 
     function rematchNow() {
+      pendingOutbox = [];
       syncSelectionStateUI();
       document.getElementById("matchingMyUnit").textContent = t("matchingUnitPrefix") + myNickname;
       syncMatchLangModeUI();
       currentRoomId = null;
       partnerNickname = "";
+      isChatEnded = false;
       showScreen("matching");
       sendWs({
         type: "rematch",
@@ -958,9 +990,11 @@
     }
 
     function backToLobby() {
+      pendingOutbox = [];
       sendWs({ type: "set_lobby", nick: myNickname, lang: currentLang, matchLangMode: matchLangMode });
       currentRoomId = null;
       partnerNickname = "";
+      isChatEnded = false;
       showScreen("lobby");
     }
 
@@ -971,24 +1005,33 @@
       var text = (input.value || "").trim();
       if (!text) return;
 
-      var ok = sendWs({ type: "chat_msg", text: text });
-      if (!ok) {
-        setLobbyNotice(t("rtErrorNotice"));
-        return;
-      }
-
+      sendWs({ type: "chat_msg", text: text }, true);
       input.value = "";
       appendChatMessage(myNickname, text, true);
       input.focus();
     }
 
-    /* ================= 튕긴 트친 찾기 + 내 글 상단 고정 + 댓글 로직 (Cloudflare 서버 연동) ================= */
+    /* ================= 튕긴 트친 찾기 + 내 글 상단 고정 + 댓글 로직 (서버 연동) ================= */
+    function setBoardNotice(msg) {
+      var el = document.getElementById("boardNotice");
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
     async function loadBoardPosts() {
       try {
-        var res = await fetch(WORKER_BASE_URL + "/board");
+        var res = await fetch(WORKER_BASE_URL + "/board", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         var data = await res.json();
         if (data && data.ok && Array.isArray(data.posts)) {
           boardPosts = data.posts;
+          setBoardNotice("");
           renderBoardPosts();
         }
       } catch (e) {
@@ -1005,18 +1048,6 @@
         }, 350);
       }
       loadBoardPosts();
-    }
-
-    function setBoardNotice(msg) {
-      var el = document.getElementById("boardNotice");
-      if (!el) return;
-      if (!msg) {
-        el.textContent = "";
-        el.classList.add("hidden");
-      } else {
-        el.textContent = msg;
-        el.classList.remove("hidden");
-      }
     }
 
     function renderBoardFilterChips() {
@@ -1054,13 +1085,14 @@
 
       var commentsHtml = "";
       if (!comments.length) {
-        commentsHtml = '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
+        commentsHtml =
+          '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
       } else {
         comments.forEach(function(c) {
           commentsHtml +=
             '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
-            '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
-            '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
+              '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
+              '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
             "</div>";
         });
       }
@@ -1071,30 +1103,27 @@
 
       return (
         '<article class="' + cardBorderClass + '">' +
-        '<div class="flex items-center justify-between gap-2">' +
-        '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
-        (isPinnedMine
-          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 shrink-0"><i class="fa-solid fa-thumbtack mr-0.5 text-[9px]"></i>' +
-            escapeHtml(t("boardPinnedTag")) + "</span>"
-          : "") +
-        '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
-        '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
-        "</div>" +
-        (isMine
-          ? '<button type="button" onclick="deleteBoardPost(\'' + safePostId + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' +
-            escapeHtml(t("boardDelete")) + "</button>"
-          : "") +
-        "</div>" +
-        '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
-        '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
-        '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
-        '<div class="space-y-1.5">' + commentsHtml + "</div>" +
-        '<form onsubmit="handleAddBoardComment(event, \'' + safePostId + '\')" class="flex items-center gap-1.5 pt-1">' +
-        '<input type="text" id="commentInput-' + safePostId + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
-        '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' +
-        escapeHtml(t("boardCommentSubmit")) + "</button>" +
-        "</form>" +
-        "</div>" +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
+              (isPinnedMine
+                ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 shrink-0"><i class="fa-solid fa-thumbtack mr-0.5 text-[9px]"></i>' + escapeHtml(t("boardPinnedTag")) + "</span>"
+                : "") +
+              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
+              '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
+            "</div>" +
+            (isMine
+              ? '<button type="button" onclick="deleteBoardPost(\'' + safePostId + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
+              : "") +
+          "</div>" +
+          '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
+          '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
+            '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
+            '<div class="space-y-1.5">' + commentsHtml + "</div>" +
+            '<form onsubmit="handleAddBoardComment(event, \'' + safePostId + '\')" class="flex items-center gap-1.5 pt-1">' +
+              '<input type="text" id="commentInput-' + safePostId + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
+              '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
+            "</form>" +
+          "</div>" +
         "</article>"
       );
     }
@@ -1143,9 +1172,11 @@
 
     async function handleCreateBoardPost(event) {
       event.preventDefault();
+      if (isSubmittingPost) return;
       setBoardNotice("");
 
       var contentInput = document.getElementById("boardContentInput");
+      var submitBtn = document.getElementById("boardSubmitBtn");
       var content = (contentInput.value || "").trim();
       if (!content) {
         setBoardNotice(t("boardNeedContent"));
@@ -1155,6 +1186,9 @@
 
       syncSelectionStateUI();
       var postUnits = selectedUnits.length ? selectedUnits.slice(0, MAX_SELECTED_UNITS) : [];
+
+      isSubmittingPost = true;
+      if (submitBtn) submitBtn.disabled = true;
 
       try {
         var res = await fetch(WORKER_BASE_URL + "/board", {
@@ -1168,13 +1202,17 @@
           })
         });
         var data = await res.json();
-        if (data && data.ok && Array.isArray(data.posts)) {
-          boardPosts = data.posts;
-          renderBoardPosts();
-          contentInput.value = "";
+        if (!res.ok || !data || !data.ok || !Array.isArray(data.posts)) {
+          throw new Error("POST_FAILED");
         }
+        boardPosts = data.posts;
+        renderBoardPosts();
+        contentInput.value = "";
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
+      } finally {
+        isSubmittingPost = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
@@ -1199,10 +1237,11 @@
           })
         });
         var data = await res.json();
-        if (data && data.ok && Array.isArray(data.posts)) {
-          boardPosts = data.posts;
-          renderBoardPosts();
+        if (!res.ok || !data || !data.ok || !Array.isArray(data.posts)) {
+          throw new Error("COMMENT_FAILED");
         }
+        boardPosts = data.posts;
+        renderBoardPosts();
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
       }
@@ -1219,10 +1258,11 @@
           })
         });
         var data = await res.json();
-        if (data && data.ok && Array.isArray(data.posts)) {
-          boardPosts = data.posts;
-          renderBoardPosts();
+        if (!res.ok || !data || !data.ok || !Array.isArray(data.posts)) {
+          throw new Error("DELETE_FAILED");
         }
+        boardPosts = data.posts;
+        renderBoardPosts();
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
       }
@@ -1245,7 +1285,12 @@
       }
 
       if (msg.type === "matched") {
-        enterChatRoom(msg.roomId, msg.partnerNick);
+        enterChatRoom(msg.roomId, msg.partnerNick, false);
+        return;
+      }
+
+      if (msg.type === "rejoined") {
+        enterChatRoom(msg.roomId, msg.partnerNick, true);
         return;
       }
 
@@ -1265,7 +1310,14 @@
       }
     }
 
-    function connectWebSocket() {
+    function getReconnectDelayMs() {
+      var delays = [800, 1200, 1800, 2500];
+      var idx = Math.min(reconnectAttempt, delays.length - 1);
+      reconnectAttempt += 1;
+      return delays[idx];
+    }
+
+    function connectWebSocket(forceImmediate) {
       if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
         return;
       }
@@ -1285,13 +1337,15 @@
       socket = new WebSocket(wsUrl);
 
       socket.addEventListener("open", function() {
+        reconnectAttempt = 0;
         setWsBadgeStatus("open");
         setLobbyNotice("");
+        flushPendingOutbox();
 
         if (pingInterval) clearInterval(pingInterval);
         pingInterval = setInterval(function() {
-          sendWs({ type: "ping" });
-        }, 25000);
+          sendWs({ type: "ping" }, false);
+        }, 20000);
 
         if (currentScreen === "matching") {
           sendWs({
@@ -1299,14 +1353,14 @@
             nick: myNickname,
             lang: currentLang,
             matchLangMode: matchLangMode
-          });
+          }, false);
         } else if (currentScreen === "lobby") {
           sendWs({
             type: "set_lobby",
             nick: myNickname,
             lang: currentLang,
             matchLangMode: matchLangMode
-          });
+          }, false);
         }
       });
 
@@ -1323,11 +1377,30 @@
           clearInterval(pingInterval);
           pingInterval = null;
         }
-        reconnectTimer = setTimeout(connectWebSocket, 2000);
+        var waitMs = forceImmediate ? 200 : getReconnectDelayMs();
+        reconnectTimer = setTimeout(function() {
+          connectWebSocket(false);
+        }, waitMs);
       });
 
       socket.addEventListener("error", function() {});
     }
+
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        connectWebSocket(true);
+        if (currentTopTab === "board") {
+          loadBoardPosts();
+        }
+      }
+    });
+
+    window.addEventListener("online", function() {
+      connectWebSocket(true);
+      if (currentTopTab === "board") {
+        loadBoardPosts();
+      }
+    });
 
     window.addEventListener("resize", syncChatViewportHeight);
     if (window.visualViewport) {
@@ -1346,7 +1419,7 @@
     applyLanguageTexts();
     showScreen("lobby");
     loadBoardPosts();
-    connectWebSocket();
+    connectWebSocket(true);
   </script>
 </body>
 </html>
