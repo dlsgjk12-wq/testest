@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content" />
-  <title>[테스트] 랜덤 앙스타 트친 찾기</title>
+  <title>랜덤 앙스타 트친 찾기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -30,10 +30,10 @@
   <header id="mainHeader" class="bg-white/95 border-b border-sky-100 sticky top-0 z-20 shrink-0">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2 min-w-0">
-        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-flask text-sm"></i>
+        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-sparkles text-sm"></i>
         </span>
-        <h1 id="appTitle" class="text-[14px] font-extrabold text-sky-950 truncate">[테스트] 랜덤 앙스타 트친 찾기</h1>
+        <h1 id="appTitle" class="text-[14px] font-extrabold text-sky-950 truncate">랜덤 앙스타 트친 찾기</h1>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -181,7 +181,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="space-y-0.5">
             <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기</h2>
-            <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.</p>
+            <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요. (7일 후 자동 삭제)</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="boardRefreshBtn" onclick="refreshBoard()" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
@@ -237,9 +237,11 @@
   </main>
 
   <script>
+    var WORKER_BASE_URL = "https://chat-server.dlsgjk12.workers.dev";
     var WORKER_WS_URL = "wss://chat-server.dlsgjk12.workers.dev/ws";
     var OTHER_OPTION_KEY = "OTHER";
     var BOARD_STORAGE_KEY = "enstar_reconnect_board_v1";
+    var BOARD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
     var LOGO_UNITS = [
       "fine", "Trickstar", "流星隊", "ALKALOID", "Eden", "Valkyrie",
@@ -253,8 +255,8 @@
     var I18N = {
       ko: {
         htmlLang: "ko",
-        pageTitle: "[테스트] 랜덤 앙스타 트친 찾기",
-        appTitle: "[테스트] 랜덤 앙스타 트친 찾기",
+        pageTitle: "랜덤 앙스타 트친 찾기",
+        appTitle: "랜덤 앙스타 트친 찾기",
         tabRandom: "1:1 랜덤 트친 찾기",
         tabBoard: "튕긴 트친 찾기",
         wsConnecting: "연결 중",
@@ -292,7 +294,7 @@
         send: "전송",
         meTag: " (나)",
         boardHeading: "튕긴 트친 찾기",
-        boardSubheading: "채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.",
+        boardSubheading: "채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요. (7일 후 자동 삭제)",
         boardRefresh: "새로고침",
         boardNickLabel: "작성자 표시",
         boardUnitSelectHint: "내 유닛 (최대 2개):",
@@ -312,8 +314,8 @@
       },
       ja: {
         htmlLang: "ja",
-        pageTitle: "[テスト] ランダムあんスタP友達探し",
-        appTitle: "[テスト] ランダムあんスタP友達探し",
+        pageTitle: "ランダムあんスタP友達探し",
+        appTitle: "ランダムあんスタP友達探し",
         tabRandom: "1:1 ランダム探し",
         tabBoard: "再接続P探し",
         wsConnecting: "接続中",
@@ -351,7 +353,7 @@
         send: "送信",
         meTag: " (自分)",
         boardHeading: "再接続P探し",
-        boardSubheading: "通信切れや退出で離れた相手を探して、コメントでつなぎ直しましょう。",
+        boardSubheading: "通信切れや退出で離れた相手を探して、コメントでつなぎ直しましょう。（7日後に自動削除）",
         boardRefresh: "更新",
         boardNickLabel: "表示名",
         boardUnitSelectHint: "ユニット（最大2つ）:",
@@ -371,8 +373,8 @@
       },
       en: {
         htmlLang: "en",
-        pageTitle: "[Test] Random Enstars P Finder",
-        appTitle: "[Test] Random Enstars P Finder",
+        pageTitle: "Random Enstars P Finder",
+        appTitle: "Random Enstars P Finder",
         tabRandom: "1:1 Random Match",
         tabBoard: "Reconnect P Finder",
         wsConnecting: "Connecting",
@@ -410,7 +412,7 @@
         send: "Send",
         meTag: " (You)",
         boardHeading: "Reconnect P Finder",
-        boardSubheading: "Find a P you got disconnected from and reply in comments to reconnect.",
+        boardSubheading: "Find a P you got disconnected from and reply in comments to reconnect. (Auto-deleted after 7 days)",
         boardRefresh: "Refresh",
         boardNickLabel: "Display Name",
         boardUnitSelectHint: "My Units (Max 2):",
@@ -432,12 +434,17 @@
 
     var currentLang = "ko";
     var matchLangMode = "all";
-    var currentTopTab = "random"; // "random" | "board"
-    var currentScreen = "lobby";  // "lobby" | "matching" | "chat"
+    var currentTopTab = "random";
+    var currentScreen = "lobby";
     var onlineUserCount = 0;
     var selectedUnits = [];
     var myNickname = "";
-    var myClientId = "user-" + Math.random().toString(36).slice(2, 10);
+
+    var myClientId = localStorage.getItem("enstar_client_id");
+    if (!myClientId) {
+      myClientId = "user-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("enstar_client_id", myClientId);
+    }
 
     var socket = null;
     var pingInterval = null;
@@ -467,19 +474,16 @@
     }
 
     function getUnitDisplayLabel(unitKey) {
-      if (unitKey === OTHER_OPTION_KEY) return t("otherUnitLabel");
-      return unitKey;
+      return unitKey === OTHER_OPTION_KEY ? t("otherUnitLabel") : unitKey;
     }
 
     function formatSelectedLabel(units) {
-      if (!units || units.length === 0) return "";
-      return units.map(getUnitDisplayLabel).join(" · ");
+      return (!units || !units.length) ? "" : units.map(getUnitDisplayLabel).join(" · ");
     }
 
     function formatChatNickname(unitsOrLabel) {
       var label = Array.isArray(unitsOrLabel) ? formatSelectedLabel(unitsOrLabel) : String(unitsOrLabel || "");
-      if (!label) return t("defaultMyNick");
-      return label + " P";
+      return label ? (label + " P") : t("defaultMyNick");
     }
 
     function setWsBadgeStatus(status) {
@@ -985,13 +989,19 @@
       try {
         var raw = localStorage.getItem(BOARD_STORAGE_KEY);
         var parsed = raw ? JSON.parse(raw) : [];
+        var now = Date.now();
         boardPosts = Array.isArray(parsed)
-          ? parsed.map(function(p) {
-              return Object.assign({}, p, {
-                comments: Array.isArray(p.comments) ? p.comments : []
-              });
-            })
+          ? parsed
+              .filter(function(p) {
+                return !p.createdAt || (now - p.createdAt) < BOARD_TTL_MS;
+              })
+              .map(function(p) {
+                return Object.assign({}, p, {
+                  comments: Array.isArray(p.comments) ? p.comments : []
+                });
+              })
           : [];
+        saveBoardPosts();
       } catch (e) {
         boardPosts = [];
       }
