@@ -191,12 +191,16 @@
     <section id="boardView" class="hidden space-y-3.5">
       <!-- 글 작성 카드 -->
       <div class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-start justify-between gap-2">
           <div class="space-y-0.5">
             <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기</h2>
             <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요. (7일 후 자동 삭제)</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+            <button type="button" id="adminAuthBtn" onclick="openAdminModal()" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-key text-[10px]"></i>
+              <span id="adminAuthLabel">제작자 키</span>
+            </button>
             <button type="button" id="boardRefreshBtn" onclick="refreshBoard()" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
               <i id="boardRefreshIcon" class="fa-solid fa-rotate-right text-[10px]"></i>
               <span id="boardRefreshLabel">새로고침</span>
@@ -248,6 +252,52 @@
     </section>
 
   </main>
+
+  <!-- 제작자 키 비밀번호 입력 모달 -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 px-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-4 max-w-sm w-full border border-sky-100 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="adminModalTitle" class="text-sm font-extrabold text-sky-950">제작자 키 인증</h3>
+        <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-600 text-xs px-1.5 py-0.5 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p id="adminModalDesc" class="text-[11px] text-slate-500">
+        제작자 비밀번호를 입력하면 모든 게시글과 댓글을 삭제할 수 있는 권한이 켜져요.
+      </p>
+      <input type="password" id="adminKeyInput" placeholder="제작자 비밀번호 입력" class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />
+      <p id="adminModalError" class="hidden text-[11px] font-bold text-rose-500"></p>
+      <div class="flex items-center justify-end gap-1.5 pt-1">
+        <button type="button" id="adminLogoutBtn" onclick="clearAdminKey()" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer">
+          권한 해제
+        </button>
+        <button type="button" onclick="closeAdminModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer">
+          취소
+        </button>
+        <button type="button" id="adminConfirmBtn" onclick="submitAdminKey()" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition cursor-pointer">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 모달 ("삭제 하시겠습니까?") -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 px-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-4 max-w-xs w-full border border-sky-100 shadow-xl space-y-3.5 text-center">
+      <div class="w-10 h-10 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+        <i class="fa-solid fa-trash-can text-sm"></i>
+      </div>
+      <p id="confirmDeleteMessage" class="text-xs font-extrabold text-slate-800">삭제 하시겠습니까?</p>
+      <div class="flex items-center justify-center gap-2 pt-1">
+        <button type="button" onclick="closeConfirmDeleteModal()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-extrabold transition cursor-pointer">
+          취소
+        </button>
+        <button type="button" id="confirmDeleteProceedBtn" onclick="proceedDeleteAction()" class="flex-1 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold transition cursor-pointer">
+          삭제
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     var WORKER_BASE_URL = "https://chat-server.dlsgjk12.workers.dev";
@@ -324,10 +374,20 @@
         boardPinnedTag: "내 글 고정",
         boardEmpty: "아직 올라온 튕긴 트친 찾기 글이 없어요. 첫 글을 남겨 보세요!",
         boardDelete: "삭제",
+        confirmDeleteMsg: "삭제 하시겠습니까?",
+        adminBtn: "제작자 키",
+        adminActiveBtn: "제작자 ON",
+        adminModalTitle: "제작자 키 인증",
+        adminModalDesc: "제작자 비밀번호를 입력하면 모든 게시글과 댓글을 삭제할 수 있는 권한이 켜져요.",
+        adminKeyPlaceholder: "제작자 비밀번호 입력",
+        adminInvalidKey: "제작자 비밀번호가 일치하지 않아요.",
+        adminLogout: "권한 해제",
         boardNeedContent: "내용을 입력해 주세요.",
         boardCommentPlaceholder: "상대에게 남길 댓글을 입력하세요...",
         boardCommentSubmit: "댓글 달기",
         boardCommentCount: function(n) { return "댓글 " + n + "개"; },
+        boardExpandComments: function(n) { return "댓글 " + n + "개 모두 보기"; },
+        boardCollapseComments: "댓글 접기",
         boardNoComment: "아직 댓글이 없어요."
       },
       ja: {
@@ -390,10 +450,20 @@
         boardPinnedTag: "自分の投稿",
         boardEmpty: "まだ投稿がありません。離れた相手を探す投稿を書いてみましょう！",
         boardDelete: "削除",
+        confirmDeleteMsg: "削除しますか？",
+        adminBtn: "管理者キー",
+        adminActiveBtn: "管理者 ON",
+        adminModalTitle: "管理者キー認証",
+        adminModalDesc: "管理者パスワードを入力すると、すべての投稿とコメントを削除できます。",
+        adminKeyPlaceholder: "管理者パスワードを入力",
+        adminInvalidKey: "管理者パスワードが正しくありません。",
+        adminLogout: "権限解除",
         boardNeedContent: "内容を入力してください。",
         boardCommentPlaceholder: "コメントを入力してください...",
         boardCommentSubmit: "送信",
         boardCommentCount: function(n) { return "コメント " + n + "件"; },
+        boardExpandComments: function(n) { return "コメント " + n + "件をすべて表示"; },
+        boardCollapseComments: "コメントを閉じる",
         boardNoComment: "まだコメントはありません。"
       },
       en: {
@@ -456,10 +526,20 @@
         boardPinnedTag: "My Post",
         boardEmpty: "No reconnect posts yet. Leave a note to find your disconnected partner!",
         boardDelete: "Delete",
+        confirmDeleteMsg: "Are you sure you want to delete?",
+        adminBtn: "Admin Key",
+        adminActiveBtn: "Admin ON",
+        adminModalTitle: "Admin Key Verification",
+        adminModalDesc: "Enter the admin password to enable deleting any post or comment.",
+        adminKeyPlaceholder: "Enter admin password",
+        adminInvalidKey: "Invalid admin password.",
+        adminLogout: "Clear Key",
         boardNeedContent: "Please enter a message.",
         boardCommentPlaceholder: "Write a comment...",
         boardCommentSubmit: "Comment",
         boardCommentCount: function(n) { return n + " comments"; },
+        boardExpandComments: function(n) { return "Show all " + n + " comments"; },
+        boardCollapseComments: "Collapse comments",
         boardNoComment: "No comments yet."
       }
     };
@@ -478,6 +558,11 @@
       myClientId = "user-" + Math.random().toString(36).slice(2, 10);
       localStorage.setItem("enstar_client_id", myClientId);
     }
+
+    var savedAdminKey = sessionStorage.getItem("enstar_admin_key") || "";
+    var isAdminVerified = false;
+    var pendingDeleteAction = null;
+    var expandedPostIds = {};
 
     var socket = null;
     var pingInterval = null;
@@ -522,6 +607,138 @@
       return label ? (label + " P") : t("defaultMyNick");
     }
 
+    function syncAdminButtonUI() {
+      var btn = document.getElementById("adminAuthBtn");
+      var label = document.getElementById("adminAuthLabel");
+      if (!btn || !label) return;
+
+      if (isAdminVerified && savedAdminKey) {
+        label.textContent = t("adminActiveBtn");
+        btn.className = "px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer";
+      } else {
+        label.textContent = t("adminBtn");
+        btn.className = "px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer";
+      }
+    }
+
+    function openAdminModal() {
+      var modal = document.getElementById("adminModal");
+      var input = document.getElementById("adminKeyInput");
+      var errEl = document.getElementById("adminModalError");
+      var logoutBtn = document.getElementById("adminLogoutBtn");
+      if (!modal || !input) return;
+
+      document.getElementById("adminModalTitle").textContent = t("adminModalTitle");
+      document.getElementById("adminModalDesc").textContent = t("adminModalDesc");
+      input.placeholder = t("adminKeyPlaceholder");
+      input.value = savedAdminKey || "";
+      if (errEl) {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+      if (logoutBtn) {
+        logoutBtn.textContent = t("adminLogout");
+        logoutBtn.classList.toggle("hidden", !(isAdminVerified && savedAdminKey));
+      }
+
+      modal.classList.remove("hidden");
+      setTimeout(function() { input.focus(); }, 50);
+    }
+
+    function closeAdminModal() {
+      var modal = document.getElementById("adminModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function verifyAndSetAdminKey(keyToVerify, showErrorInModal) {
+      var trimmed = String(keyToVerify || "");
+      if (!trimmed) {
+        clearAdminKey();
+        return false;
+      }
+
+      try {
+        var res = await fetch(WORKER_BASE_URL + "/board/admin/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ adminKey: trimmed })
+        });
+        if (!res.ok) {
+          throw new Error("AUTH_FAILED");
+        }
+        var data = await res.json();
+        if (data && data.ok) {
+          savedAdminKey = trimmed;
+          isAdminVerified = true;
+          sessionStorage.setItem("enstar_admin_key", trimmed);
+          syncAdminButtonUI();
+          renderBoardPosts();
+          return true;
+        }
+      } catch (e) {}
+
+      isAdminVerified = false;
+      if (showErrorInModal) {
+        var errEl = document.getElementById("adminModalError");
+        if (errEl) {
+          errEl.textContent = t("adminInvalidKey");
+          errEl.classList.remove("hidden");
+        }
+      }
+      syncAdminButtonUI();
+      renderBoardPosts();
+      return false;
+    }
+
+    async function submitAdminKey() {
+      var input = document.getElementById("adminKeyInput");
+      if (!input) return;
+      var ok = await verifyAndSetAdminKey(input.value, true);
+      if (ok) {
+        closeAdminModal();
+      }
+    }
+
+    function clearAdminKey() {
+      savedAdminKey = "";
+      isAdminVerified = false;
+      sessionStorage.removeItem("enstar_admin_key");
+      syncAdminButtonUI();
+      renderBoardPosts();
+      closeAdminModal();
+    }
+
+    function openConfirmDeleteModal(action) {
+      pendingDeleteAction = action;
+      var modal = document.getElementById("confirmDeleteModal");
+      var msgEl = document.getElementById("confirmDeleteMessage");
+      if (msgEl) msgEl.textContent = t("confirmDeleteMsg");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeConfirmDeleteModal() {
+      pendingDeleteAction = null;
+      var modal = document.getElementById("confirmDeleteModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function proceedDeleteAction() {
+      var action = pendingDeleteAction;
+      closeConfirmDeleteModal();
+      if (!action) return;
+
+      if (action.kind === "post") {
+        await executeDeleteBoardPost(action.postId, action.useAdmin);
+      } else if (action.kind === "comment") {
+        await executeDeleteBoardComment(action.postId, action.commentId);
+      }
+    }
+
+    function toggleCommentsExpand(postId) {
+      expandedPostIds[postId] = !expandedPostIds[postId];
+      renderBoardPosts();
+    }
+
     function setWsBadgeStatus(status) {
       var badge = document.getElementById("wsBadge");
       if (!badge) return;
@@ -552,6 +769,7 @@
         randomBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70";
         loadBoardPosts();
         syncSelectionStateUI();
+        syncAdminButtonUI();
         renderBoardUnitGrid();
         renderBoardFilterChips();
         renderBoardPosts();
@@ -800,6 +1018,7 @@
         setWsBadgeStatus("reconnecting");
       }
 
+      syncAdminButtonUI();
       renderUnitButtons();
       renderBoardUnitGrid();
       syncSelectionStateUI();
@@ -1185,20 +1404,41 @@
 
     function buildPostCardHtml(post, isPinnedMine) {
       var isMine = post.authorId === myClientId;
+      var canAdminDelete = Boolean(isAdminVerified && savedAdminKey);
+      var showPostDeleteBtn = isMine || canAdminDelete;
       var postUnits = Array.isArray(post.units) && post.units.length ? post.units : [post.unit || OTHER_OPTION_KEY];
       var unitBadgeText = formatSelectedLabel(postUnits) || getUnitDisplayLabel(OTHER_OPTION_KEY);
       var comments = Array.isArray(post.comments) ? post.comments : [];
       var safePostId = escapeHtml(post.id);
+
+      var isExpanded = Boolean(expandedPostIds[post.id]);
+      var visibleComments = (!isExpanded && comments.length > 3)
+        ? comments.slice(comments.length - 3)
+        : comments;
 
       var commentsHtml = "";
       if (!comments.length) {
         commentsHtml =
           '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
       } else {
-        comments.forEach(function(c) {
+        if (comments.length > 3) {
+          var toggleLabel = isExpanded ? t("boardCollapseComments") : t("boardExpandComments", comments.length);
+          commentsHtml +=
+            '<button type="button" onclick="toggleCommentsExpand(\'' + safePostId + '\')" class="text-[11px] font-extrabold text-sky-700 hover:text-sky-900 py-0.5 cursor-pointer">' +
+              escapeHtml(toggleLabel) +
+            "</button>";
+        }
+
+        visibleComments.forEach(function(c) {
+          var safeCommentId = escapeHtml(c.id || "");
           commentsHtml +=
             '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
-              '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-[10px] font-extrabold text-sky-800 truncate">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</span>" +
+                (canAdminDelete && safeCommentId
+                  ? '<button type="button" onclick="requestDeleteComment(\'' + safePostId + '\', \'' + safeCommentId + '\')" class="text-[10px] font-extrabold text-rose-500 hover:text-rose-700 shrink-0 cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
+                  : "") +
+              "</div>" +
               '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
             "</div>";
         });
@@ -1207,6 +1447,8 @@
       var cardBorderClass = isPinnedMine
         ? "bg-sky-50/60 rounded-2xl p-4 border-2 border-sky-300 soft-card space-y-3"
         : "bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3";
+
+      var useAdminFlag = (!isMine && canAdminDelete) ? "true" : "false";
 
       return (
         '<article class="' + cardBorderClass + '">' +
@@ -1218,14 +1460,14 @@
               '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
               '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
             "</div>" +
-            (isMine
-              ? '<button type="button" onclick="deleteBoardPost(\'' + safePostId + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
+            (showPostDeleteBtn
+              ? '<button type="button" onclick="requestDeletePost(\'' + safePostId + '\', ' + useAdminFlag + ')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
               : "") +
           "</div>" +
           '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
           '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
             '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
-            '<div class="space-y-1.5">' + commentsHtml + "</div>" +
+            '<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">' + commentsHtml + "</div>" +
             '<form onsubmit="handleAddBoardComment(event, \'' + safePostId + '\')" class="flex items-center gap-1.5 pt-1">' +
               '<input type="text" id="commentInput-' + safePostId + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
               '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
@@ -1348,25 +1590,70 @@
           throw new Error("COMMENT_FAILED");
         }
         boardPosts = data.posts;
+        expandedPostIds[postId] = true;
         renderBoardPosts();
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
       }
     }
 
-    async function deleteBoardPost(postId) {
+    function requestDeletePost(postId, useAdmin) {
+      openConfirmDeleteModal({
+        kind: "post",
+        postId: postId,
+        useAdmin: Boolean(useAdmin)
+      });
+    }
+
+    function requestDeleteComment(postId, commentId) {
+      openConfirmDeleteModal({
+        kind: "comment",
+        postId: postId,
+        commentId: commentId
+      });
+    }
+
+    async function executeDeleteBoardPost(postId, useAdmin) {
       try {
+        var payload = {
+          postId: postId,
+          authorId: myClientId
+        };
+        if (useAdmin && isAdminVerified && savedAdminKey) {
+          payload.adminKey = savedAdminKey;
+        }
+
         var res = await fetch(WORKER_BASE_URL + "/board/delete", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            postId: postId,
-            authorId: myClientId
-          })
+          body: JSON.stringify(payload)
         });
         var data = await res.json();
         if (!res.ok || !data || !data.ok || !Array.isArray(data.posts)) {
           throw new Error("DELETE_FAILED");
+        }
+        boardPosts = data.posts;
+        renderBoardPosts();
+      } catch (e) {
+        setBoardNotice(t("rtErrorNotice"));
+      }
+    }
+
+    async function executeDeleteBoardComment(postId, commentId) {
+      if (!isAdminVerified || !savedAdminKey) return;
+      try {
+        var res = await fetch(WORKER_BASE_URL + "/board/comment/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            postId: postId,
+            commentId: commentId,
+            adminKey: savedAdminKey
+          })
+        });
+        var data = await res.json();
+        if (!res.ok || !data || !data.ok || !Array.isArray(data.posts)) {
+          throw new Error("COMMENT_DELETE_FAILED");
         }
         boardPosts = data.posts;
         renderBoardPosts();
@@ -1534,6 +1821,9 @@
 
     document.getElementById("langSelect").value = currentLang;
     applyLanguageTexts();
+    if (savedAdminKey) {
+      verifyAndSetAdminKey(savedAdminKey, false);
+    }
     showScreen("lobby");
     loadBoardPosts();
     connectWebSocket(true);
