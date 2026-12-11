@@ -26,7 +26,6 @@
 </head>
 <body class="text-slate-700 min-h-dvh flex flex-col">
 
-    <!-- Top Header -->
     <header id="mainHeader" class="bg-white/95 border-b border-sky-100 sticky top-0 z-20 shrink-0">
         <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2 min-w-0">
@@ -47,7 +46,6 @@
 
     <main id="mainContainer" class="max-w-lg mx-auto w-full px-4 pt-4 pb-6 flex-1 flex flex-col min-h-0 space-y-3.5">
 
-        <!-- Step 1: Unit Selection Lobby -->
         <section id="lobbyView" class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-4">
             <div class="flex items-start justify-between gap-2">
                 <div class="space-y-1">
@@ -91,7 +89,6 @@
             </button>
         </section>
 
-        <!-- Step 2: Matching Queue View -->
         <section id="matchingView" class="hidden bg-white rounded-2xl p-6 border border-sky-100 soft-card text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center matching-pulse">
                 <i class="fa-solid fa-magnifying-glass text-lg"></i>
@@ -107,7 +104,6 @@
             </button>
         </section>
 
-        <!-- Step 3: 1:1 Random Chat Room View -->
         <section id="chatView" class="hidden bg-white rounded-2xl border border-sky-100 soft-card flex-1 min-h-0 flex flex-col overflow-hidden">
             <div class="px-4 py-2.5 border-b border-sky-100 bg-sky-50/70 flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
@@ -162,23 +158,9 @@
         var OTHER_OPTION_KEY = "__OTHER__";
 
         var LOGO_UNITS = [
-            "fine",
-            "Trickstar",
-            "流星隊",
-            "ALKALOID",
-            "Eden",
-            "Valkyrie",
-            "2wink",
-            "Crazy:B",
-            "UNDEAD",
-            "Ra*bits",
-            "紅月",
-            "MELLOW DEAR US",
-            "Knights",
-            "Switch",
-            "MaM",
-            "Special for Princess!",
-            "Jin & Akiomi",
+            "fine", "Trickstar", "流星隊", "ALKALOID", "Eden", "Valkyrie",
+            "2wink", "Crazy:B", "UNDEAD", "Ra*bits", "紅月", "MELLOW DEAR US",
+            "Knights", "Switch", "MaM", "Special for Princess!", "Jin & Akiomi",
             OTHER_OPTION_KEY
         ];
 
@@ -213,7 +195,6 @@
                 roomEtiquetteTip: "답장이 없거나 불편한 대화가 이어지면 언제든 나가기를 눌러 새 상대를 찾아보세요.",
                 typingText: "상대방이 입력 중...",
                 partnerLeft: "상대방이 대화방을 나갔거나 연결이 끊겼어요.",
-                wsClosedPrefix: "연결이 닫혔어요 (코드: ",
                 chatEnded: "대화가 종료되었어요.",
                 rematch: "새 트친 찾기",
                 changeUnit: "유닛 변경",
@@ -249,7 +230,6 @@
                 roomEtiquetteTip: "返信が来ない場合や不快なメッセージがあった場合は、いつでも退室して新しい相手を探せます。",
                 typingText: "相手が入力中...",
                 partnerLeft: "相手がトークルームから退出したか、接続が切れました。",
-                wsClosedPrefix: "接続が閉じられました（コード: ",
                 chatEnded: "トークが終了しました。",
                 rematch: "新しい相手を探す",
                 changeUnit: "ユニット変更",
@@ -285,7 +265,6 @@
                 roomEtiquetteTip: "If there is no reply or you feel uncomfortable, tap Leave anytime to find another P.",
                 typingText: "Partner is typing...",
                 partnerLeft: "Your partner left the room or lost connection.",
-                wsClosedPrefix: "Connection closed (code: ",
                 chatEnded: "Chat ended.",
                 rematch: "Find New P",
                 changeUnit: "Change Unit",
@@ -313,7 +292,6 @@
         var ws = null;
         var wsReconnectTimer = null;
         var wsPingTimer = null;
-        var manualDisconnect = false;
         var currentRoomId = null;
         var partnerNickname = "";
         var isChatEnded = false;
@@ -825,23 +803,15 @@
                 } catch (e) {}
             });
 
-            ws.addEventListener("close", function(event) {
+            ws.addEventListener("close", function() {
                 if (wsPingTimer) {
                     clearInterval(wsPingTimer);
                     wsPingTimer = null;
                 }
-                console.warn("[WS CLOSED]", { code: event.code, reason: event.reason });
-                if (currentScreen === "chat" && !isChatEnded) {
-                    markChatEnded(t("wsClosedPrefix") + event.code + (event.reason ? " / " + event.reason : "") + ")");
-                }
-                if (!manualDisconnect) {
-                    wsReconnectTimer = setTimeout(connectWebSocket, 2000);
-                }
+                wsReconnectTimer = setTimeout(connectWebSocket, 2000);
             });
 
-            ws.addEventListener("error", function(err) {
-                console.error("[WS ERROR]", err);
-            });
+            ws.addEventListener("error", function() {});
         }
 
         window.addEventListener("resize", syncChatViewportHeight);
