@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content">
-    <title>랜덤 앙스타 트친 찾기</title>
+    <title>[테스트] 랜덤 앙스타 트친 찾기</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -30,10 +30,10 @@
     <header id="mainHeader" class="bg-white/95 border-b border-sky-100 sticky top-0 z-20 shrink-0">
         <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2 min-w-0">
-                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-user-plus text-sm"></i>
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-flask text-sm"></i>
                 </span>
-                <h1 id="appTitle" class="text-[14px] font-extrabold text-sky-950 truncate">랜덤 앙스타 트친 찾기</h1>
+                <h1 id="appTitle" class="text-[14px] font-extrabold text-sky-950 truncate">[테스트] 랜덤 앙스타 트친 찾기</h1>
             </div>
             <div class="flex items-center shrink-0">
                 <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language" class="text-[16px] sm:text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 focus:outline-none focus:border-sky-300">
@@ -62,7 +62,6 @@
                 </div>
             </div>
 
-            <!-- Selected Unit Preview Box -->
             <div class="rounded-xl bg-sky-50/80 border border-sky-100 px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span id="selectedUnitLabel" class="text-[11px] font-bold text-slate-500 shrink-0">대화방 닉네임</span>
                 <span id="unitPreview" class="text-xs font-extrabold text-sky-800 bg-white px-2.5 py-1 rounded-lg border border-sky-200/70 truncate">
@@ -70,7 +69,6 @@
                 </span>
             </div>
 
-            <!-- Matching Language Scope Selector -->
             <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span id="matchLangLabel" class="text-[11px] font-bold text-slate-500 shrink-0">매칭 언어</span>
                 <div class="inline-flex rounded-lg bg-white p-0.5 border border-sky-100 shrink-0">
@@ -83,7 +81,6 @@
                 </div>
             </div>
 
-            <!-- Units Grid -->
             <div id="unitGrid" class="grid grid-cols-2 gap-2"></div>
 
             <p id="lobbyNotice" class="hidden text-[11px] font-bold text-rose-500 text-center"></p>
@@ -120,7 +117,7 @@
                     </div>
                     <p id="myNickSubHeader" class="text-[10px] font-semibold text-sky-600 truncate mt-0.5"></p>
                 </div>
-                <button type="button" id="leaveRoomBtn" onclick="leaveChatRoom(false)" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 transition shrink-0">
+                <button type="button" id="leaveRoomBtn" onclick="leaveChatRoom()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 transition shrink-0">
                     나가기
                 </button>
             </div>
@@ -190,8 +187,8 @@
         var I18N = {
             ko: {
                 htmlLang: "ko",
-                pageTitle: "랜덤 앙스타 트친 찾기",
-                appTitle: "랜덤 앙스타 트친 찾기",
+                pageTitle: "[테스트] 랜덤 앙스타 트친 찾기",
+                appTitle: "[테스트] 랜덤 앙스타 트친 찾기",
                 onlineCount: function(n) { return "현재 접속 중 " + n + "명"; },
                 lobbyHeading: "유닛을 선택해 주세요 (선택 사항 · 최대 2개)",
                 lobbySubheading: '선택하지 않고 바로 시작하면 <span class="font-bold text-sky-700">「앙스타 P」</span>로 입장해요.',
@@ -216,6 +213,7 @@
                 roomEtiquetteTip: "답장이 없거나 불편한 대화가 이어지면 언제든 나가기를 눌러 새 상대를 찾아보세요.",
                 typingText: "상대방이 입력 중...",
                 partnerLeft: "상대방이 대화방을 나갔거나 연결이 끊겼어요.",
+                wsClosedPrefix: "연결이 닫혔어요 (코드: ",
                 chatEnded: "대화가 종료되었어요.",
                 rematch: "새 트친 찾기",
                 changeUnit: "유닛 변경",
@@ -225,8 +223,8 @@
             },
             ja: {
                 htmlLang: "ja",
-                pageTitle: "ランダムあんスタP友達探し",
-                appTitle: "ランダムあんスタP友達探し",
+                pageTitle: "[テスト] ランダムあんスタP友達探し",
+                appTitle: "[テスト] ランダムあんスタP友達探し",
                 onlineCount: function(n) { return "オンライン " + n + "人"; },
                 lobbyHeading: "ユニットを選択してください（任意・最大2つ）",
                 lobbySubheading: '選択せずにそのまま始めると <span class="font-bold text-sky-700">「あんスタ P」</span> で入室します。',
@@ -251,6 +249,7 @@
                 roomEtiquetteTip: "返信が来ない場合や不快なメッセージがあった場合は、いつでも退室して新しい相手を探せます。",
                 typingText: "相手が入力中...",
                 partnerLeft: "相手がトークルームから退出したか、接続が切れました。",
+                wsClosedPrefix: "接続が閉じられました（コード: ",
                 chatEnded: "トークが終了しました。",
                 rematch: "新しい相手を探す",
                 changeUnit: "ユニット変更",
@@ -260,8 +259,8 @@
             },
             en: {
                 htmlLang: "en",
-                pageTitle: "Random Enstars P Finder",
-                appTitle: "Random Enstars P Finder",
+                pageTitle: "[Test] Random Enstars P Finder",
+                appTitle: "[Test] Random Enstars P Finder",
                 onlineCount: function(n) { return n + " online"; },
                 lobbyHeading: "Select units (Optional · Max 2)",
                 lobbySubheading: 'Start without selecting to enter as <span class="font-bold text-sky-700">"Enstars P"</span>.',
@@ -286,6 +285,7 @@
                 roomEtiquetteTip: "If there is no reply or you feel uncomfortable, tap Leave anytime to find another P.",
                 typingText: "Partner is typing...",
                 partnerLeft: "Your partner left the room or lost connection.",
+                wsClosedPrefix: "Connection closed (code: ",
                 chatEnded: "Chat ended.",
                 rematch: "Find New P",
                 changeUnit: "Change Unit",
@@ -295,17 +295,20 @@
             }
         };
 
+        function createTabClientId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return "tab-" + window.crypto.randomUUID();
+            }
+            return "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        }
+
         var currentLang = "ko";
         var matchLangMode = "all";
         var currentScreen = "lobby";
         var onlineUserCount = 0;
         var selectedUnits = [];
         var myNickname = "";
-        var myClientId = sessionStorage.getItem("enstar_ws_client_id");
-        if (!myClientId) {
-            myClientId = "user-" + Math.random().toString(36).slice(2, 10);
-            sessionStorage.setItem("enstar_ws_client_id", myClientId);
-        }
+        var myClientId = createTabClientId();
 
         var ws = null;
         var wsReconnectTimer = null;
@@ -822,20 +825,23 @@
                 } catch (e) {}
             });
 
-            ws.addEventListener("close", function() {
+            ws.addEventListener("close", function(event) {
                 if (wsPingTimer) {
                     clearInterval(wsPingTimer);
                     wsPingTimer = null;
                 }
+                console.warn("[WS CLOSED]", { code: event.code, reason: event.reason });
                 if (currentScreen === "chat" && !isChatEnded) {
-                    markChatEnded(t("partnerLeft"));
+                    markChatEnded(t("wsClosedPrefix") + event.code + (event.reason ? " / " + event.reason : "") + ")");
                 }
                 if (!manualDisconnect) {
                     wsReconnectTimer = setTimeout(connectWebSocket, 2000);
                 }
             });
 
-            ws.addEventListener("error", function() {});
+            ws.addEventListener("error", function(err) {
+                console.error("[WS ERROR]", err);
+            });
         }
 
         window.addEventListener("resize", syncChatViewportHeight);
