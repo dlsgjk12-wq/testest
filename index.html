@@ -48,15 +48,15 @@
       </div>
     </div>
 
-    <!-- 메인 모드 탭 (랜덤 매칭 / 트친 모집 게시판) -->
+    <!-- 메인 모드 탭 -->
     <div class="max-w-lg mx-auto px-4 pb-2.5 flex gap-2">
       <button type="button" id="tabRandomBtn" onclick="switchTopTab('random')" class="flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-500 text-white shadow-2xs">
         <i class="fa-solid fa-shuffle mr-1"></i>
         <span id="tabRandomLabel">1:1 랜덤 트친 찾기</span>
       </button>
       <button type="button" id="tabBoardBtn" onclick="switchTopTab('board')" class="flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70">
-        <i class="fa-solid fa-clipboard-list mr-1"></i>
-        <span id="tabBoardLabel">트친 모집 게시판</span>
+        <i class="fa-solid fa-rotate-left mr-1"></i>
+        <span id="tabBoardLabel">튕긴 트친 찾기 게시판</span>
       </button>
     </div>
   </header>
@@ -174,35 +174,42 @@
       </section>
     </div>
 
-    <!-- ================= 트친 모집 게시판 영역 ================= -->
+    <!-- ================= 튕긴 트친 찾기 게시판 영역 ================= -->
     <section id="boardView" class="hidden space-y-3.5">
-      <!-- 모집글 작성 카드 -->
-      <div class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3">
+      <!-- 글 작성 카드 -->
+      <div class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">트친 모집 게시판</h2>
-            <p id="boardSubheading" class="text-[11px] text-slate-500">최애 유닛, 성향, 연락처/아이디를 남겨 트친을 구해 보세요.</p>
+          <div class="space-y-0.5">
+            <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기 게시판</h2>
+            <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.</p>
           </div>
           <span id="boardCountBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 shrink-0">
             0개 글
           </span>
         </div>
 
+        <!-- 선택된 유닛 기반 ~P 표시 -->
+        <div class="rounded-xl bg-sky-50/80 border border-sky-100 px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <span id="boardNickLabel" class="text-[11px] font-bold text-slate-500 shrink-0">작성자 표시</span>
+          <span id="boardNickPreview" class="text-xs font-extrabold text-sky-800 bg-white px-2.5 py-1 rounded-lg border border-sky-200/70 truncate">
+            앙스타 P
+          </span>
+        </div>
+
+        <!-- 유닛 선택 버튼 (최대 2개) -->
+        <div class="space-y-1.5">
+          <p id="boardUnitSelectHint" class="text-[11px] font-bold text-slate-500">내 유닛 선택 (최대 2개 · 미선택 시 앙스타 P)</p>
+          <div id="boardUnitGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
         <form id="boardPostForm" onsubmit="handleCreateBoardPost(event)" class="space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" id="boardNickInput" maxlength="30" placeholder="닉네임 (예: 슈 P / 트친소)" class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />
-            <select id="boardUnitSelect" class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 bg-sky-50/30 focus:outline-none focus:border-sky-300"></select>
-          </div>
-
-          <input type="text" id="boardContactInput" maxlength="80" placeholder="연락 수단 (예: X @id, 오픈채팅, 인게임 ID)" class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />
-
-          <textarea id="boardContentInput" rows="2" maxlength="250" placeholder="성향, 최애/차애, 원하는 트친 조건을 적어 주세요 (최대 250자)" class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300 resize-none"></textarea>
+          <textarea id="boardContentInput" rows="2" maxlength="250" placeholder="튕기기 직전 나눈 얘기나 찾고 싶은 상대 특징을 적어 주세요." class="w-full border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300 resize-none"></textarea>
 
           <p id="boardNotice" class="hidden text-[11px] font-bold text-rose-500"></p>
 
-          <div class="flex items-center justify-end gap-2">
+          <div class="flex items-center justify-end">
             <button type="submit" id="boardSubmitBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition cursor-pointer">
-              모집글 올리기
+              찾기 글 올리기
             </button>
           </div>
         </form>
@@ -214,7 +221,7 @@
         <div id="boardFilterChips" class="flex items-center gap-1.5"></div>
       </div>
 
-      <!-- 모집글 목록 -->
+      <!-- 게시글 + 댓글 목록 -->
       <div id="boardPostList" class="space-y-2.5"></div>
     </section>
 
@@ -223,7 +230,7 @@
   <script>
     var WORKER_WS_URL = "wss://chat-server.dlsgjk12.workers.dev/ws";
     var OTHER_OPTION_KEY = "OTHER";
-    var BOARD_STORAGE_KEY = "enstar_test_board_posts_v1";
+    var BOARD_STORAGE_KEY = "enstar_reconnect_board_v1";
 
     var LOGO_UNITS = [
       "fine", "Trickstar", "流星隊", "ALKALOID", "Eden", "Valkyrie",
@@ -240,7 +247,7 @@
         pageTitle: "[테스트] 랜덤 앙스타 트친 찾기",
         appTitle: "[테스트] 랜덤 앙스타 트친 찾기",
         tabRandom: "1:1 랜덤 트친 찾기",
-        tabBoard: "트친 모집 게시판",
+        tabBoard: "튕긴 트친 찾기 게시판",
         wsConnecting: "연결 중",
         wsConnected: "WS 연결됨",
         wsDisconnected: "재연결 중",
@@ -275,25 +282,29 @@
         inputPlaceholder: "메시지를 입력하세요...",
         send: "전송",
         meTag: " (나)",
-        boardHeading: "트친 모집 게시판",
-        boardSubheading: "최애 유닛, 성향, 연락처를 남겨 트친을 구해 보세요.",
+        boardHeading: "튕긴 트친 찾기 게시판",
+        boardSubheading: "채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.",
+        boardNickLabel: "작성자 표시",
+        boardUnitSelectHint: "내 유닛 선택 (최대 2개 · 미선택 시 앙스타 P)",
         boardCount: function(n) { return n + "개 글"; },
-        boardNickPlaceholder: "닉네임 (미입력 시 기본 닉네임 사용)",
-        boardContactPlaceholder: "연락처/아이디 (예: X @id, 오픈채팅 등)",
-        boardContentPlaceholder: "성향이나 모집 내용을 입력해 주세요.",
-        boardSubmit: "모집글 올리기",
+        boardContentPlaceholder: "튕기기 직전 나눈 얘기나 찾고 싶은 상대 특징을 적어 주세요.",
+        boardSubmit: "찾기 글 올리기",
         boardFilterLabel: "유닛 필터:",
         boardFilterAll: "전체",
-        boardEmpty: "아직 등록된 모집글이 없어요. 첫 번째 모집글을 남겨 보세요!",
+        boardEmpty: "아직 올라온 찾기 글이 없어요. 튕긴 상대를 찾는 글을 남겨 보세요!",
         boardDelete: "삭제",
-        boardNeedContent: "모집 내용을 입력해 주세요."
+        boardNeedContent: "내용을 입력해 주세요.",
+        boardCommentPlaceholder: "상대에게 남길 댓글을 입력하세요...",
+        boardCommentSubmit: "댓글 달기",
+        boardCommentCount: function(n) { return "댓글 " + n + "개"; },
+        boardNoComment: "아직 댓글이 없어요."
       },
       ja: {
         htmlLang: "ja",
         pageTitle: "[テスト] ランダムあんスタP友達探し",
         appTitle: "[テスト] ランダムあんスタP友達探し",
         tabRandom: "1:1 ランダム探し",
-        tabBoard: "P友達募集掲示板",
+        tabBoard: "再接続P探し掲示板",
         wsConnecting: "接続中",
         wsConnected: "WS接続済",
         wsDisconnected: "再接続中",
@@ -328,25 +339,29 @@
         inputPlaceholder: "メッセージを入力してください...",
         send: "送信",
         meTag: " (自分)",
-        boardHeading: "P友達募集掲示板",
-        boardSubheading: "推しユニットや傾向、連絡先を書いて仲間を探しましょう。",
+        boardHeading: "再接続P探し掲示板",
+        boardSubheading: "通信切れや退出で離れた相手を探して、コメントでつなぎ直しましょう。",
+        boardNickLabel: "表示名",
+        boardUnitSelectHint: "ユニット選択（最大2つ・未選択はあんスタ P）",
         boardCount: function(n) { return n + "件"; },
-        boardNickPlaceholder: "表示名（未入力時はデフォルト表示名）",
-        boardContactPlaceholder: "連絡先/ID（例: X @id など）",
-        boardContentPlaceholder: "募集内容や傾向を入力してください。",
+        boardContentPlaceholder: "切れる直前の話題や探している相手の特徴を書いてください。",
         boardSubmit: "投稿する",
         boardFilterLabel: "ユニット:",
         boardFilterAll: "すべて",
-        boardEmpty: "まだ募集投稿がありません。最初の投稿を書いてみましょう！",
+        boardEmpty: "まだ投稿がありません。離れた相手を探す投稿を書いてみましょう！",
         boardDelete: "削除",
-        boardNeedContent: "募集内容を入力してください。"
+        boardNeedContent: "内容を入力してください。",
+        boardCommentPlaceholder: "コメントを入力してください...",
+        boardCommentSubmit: "送信",
+        boardCommentCount: function(n) { return "コメント " + n + "件"; },
+        boardNoComment: "まだコメントはありません。"
       },
       en: {
         htmlLang: "en",
         pageTitle: "[Test] Random Enstars P Finder",
         appTitle: "[Test] Random Enstars P Finder",
         tabRandom: "1:1 Random Match",
-        tabBoard: "P Finder Board",
+        tabBoard: "Reconnect P Board",
         wsConnecting: "Connecting",
         wsConnected: "WS Online",
         wsDisconnected: "Reconnecting",
@@ -381,18 +396,22 @@
         inputPlaceholder: "Type a message...",
         send: "Send",
         meTag: " (You)",
-        boardHeading: "P Recruitment Board",
-        boardSubheading: "Share your favorite units, playstyle, and contact to find friends.",
+        boardHeading: "Reconnect P Board",
+        boardSubheading: "Find a P you got disconnected from and reply in comments to reconnect.",
+        boardNickLabel: "Display Name",
+        boardUnitSelectHint: "Select units (Max 2 · Default: Enstars P)",
         boardCount: function(n) { return n + " posts"; },
-        boardNickPlaceholder: "Nickname (optional)",
-        boardContactPlaceholder: "Contact / ID (e.g., X @id, Discord)",
-        boardContentPlaceholder: "Write what kind of friends you are looking for.",
+        boardContentPlaceholder: "Share what you were talking about before disconnecting.",
         boardSubmit: "Post",
         boardFilterLabel: "Unit:",
         boardFilterAll: "All",
-        boardEmpty: "No recruitment posts yet. Be the first to post!",
+        boardEmpty: "No posts yet. Leave a note to find your disconnected partner!",
         boardDelete: "Delete",
-        boardNeedContent: "Please enter post content."
+        boardNeedContent: "Please enter a message.",
+        boardCommentPlaceholder: "Write a comment...",
+        boardCommentSubmit: "Comment",
+        boardCommentCount: function(n) { return n + " comments"; },
+        boardNoComment: "No comments yet."
       }
     };
 
@@ -476,7 +495,8 @@
         boardView.classList.remove("hidden");
         boardBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-500 text-white shadow-2xs";
         randomBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70";
-        renderBoardUnitOptions();
+        syncSelectionStateUI();
+        renderBoardUnitGrid();
         renderBoardFilterChips();
         renderBoardPosts();
       } else {
@@ -484,6 +504,8 @@
         randomWrap.classList.remove("hidden");
         randomBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-500 text-white shadow-2xs";
         boardBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70";
+        renderUnitButtons();
+        syncSelectionStateUI();
       }
       syncChatViewportHeight();
     }
@@ -533,6 +555,8 @@
       myNickname = formatChatNickname(selectedUnits);
       var previewEl = document.getElementById("unitPreview");
       if (previewEl) previewEl.textContent = myNickname;
+      var boardPreviewEl = document.getElementById("boardNickPreview");
+      if (boardPreviewEl) boardPreviewEl.textContent = myNickname;
     }
 
     function syncMatchLangModeUI() {
@@ -652,8 +676,8 @@
 
       document.getElementById("boardHeading").textContent = t("boardHeading");
       document.getElementById("boardSubheading").textContent = t("boardSubheading");
-      document.getElementById("boardNickInput").placeholder = t("boardNickPlaceholder");
-      document.getElementById("boardContactInput").placeholder = t("boardContactPlaceholder");
+      document.getElementById("boardNickLabel").textContent = t("boardNickLabel");
+      document.getElementById("boardUnitSelectHint").textContent = t("boardUnitSelectHint");
       document.getElementById("boardContentInput").placeholder = t("boardContentPlaceholder");
       document.getElementById("boardSubmitBtn").textContent = t("boardSubmit");
       document.getElementById("boardFilterLabel").textContent = t("boardFilterLabel");
@@ -667,9 +691,9 @@
       }
 
       renderUnitButtons();
+      renderBoardUnitGrid();
       syncSelectionStateUI();
       syncMatchLangModeUI();
-      renderBoardUnitOptions();
       renderBoardFilterChips();
       renderBoardPosts();
 
@@ -713,30 +737,43 @@
       }
     }
 
+    function buildUnitButtonHtml(unit, clickHandlerName) {
+      var idx = selectedUnits.indexOf(unit);
+      var isSelected = idx !== -1;
+      var badgeText = isSelected ? (idx + 1) : "";
+      var displayLabel = getUnitDisplayLabel(unit);
+
+      return (
+        '<button type="button" onclick="' + clickHandlerName + '(\'' + unit.replace(/'/g, "\\'") + '\')" class="px-3.5 py-2.5 rounded-xl border text-left transition flex items-center justify-between ' +
+        (isSelected
+          ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
+          : "bg-sky-50/40 hover:bg-sky-50 text-slate-700 border-sky-100") +
+        '">' +
+          '<span class="text-xs font-extrabold truncate">' + escapeHtml(displayLabel) + "</span>" +
+          (isSelected
+            ? '<span class="ml-1.5 inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded-md">' + badgeText + ' <i class="fa-solid fa-check text-[9px]"></i></span>'
+            : "") +
+        "</button>"
+      );
+    }
+
     function renderUnitButtons() {
       var grid = document.getElementById("unitGrid");
       if (!grid) return;
       var html = "";
-
       LOGO_UNITS.forEach(function(unit) {
-        var idx = selectedUnits.indexOf(unit);
-        var isSelected = idx !== -1;
-        var badgeText = isSelected ? (idx + 1) : "";
-        var displayLabel = getUnitDisplayLabel(unit);
-
-        html +=
-          '<button type="button" onclick="selectUnit(\'' + unit.replace(/'/g, "\\'") + '\')" class="px-3.5 py-2.5 rounded-xl border text-left transition flex items-center justify-between ' +
-          (isSelected
-            ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
-            : "bg-sky-50/40 hover:bg-sky-50 text-slate-700 border-sky-100") +
-          '">' +
-            '<span class="text-xs font-extrabold truncate">' + escapeHtml(displayLabel) + "</span>" +
-            (isSelected
-              ? '<span class="ml-1.5 inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded-md">' + badgeText + ' <i class="fa-solid fa-check text-[9px]"></i></span>'
-              : "") +
-          "</button>";
+        html += buildUnitButtonHtml(unit, "selectUnit");
       });
+      grid.innerHTML = html;
+    }
 
+    function renderBoardUnitGrid() {
+      var grid = document.getElementById("boardUnitGrid");
+      if (!grid) return;
+      var html = "";
+      LOGO_UNITS.forEach(function(unit) {
+        html += buildUnitButtonHtml(unit, "selectUnit");
+      });
       grid.innerHTML = html;
     }
 
@@ -754,6 +791,7 @@
       }
 
       renderUnitButtons();
+      renderBoardUnitGrid();
       syncSelectionStateUI();
       sendWs({
         type: "set_lobby",
@@ -913,12 +951,18 @@
       input.focus();
     }
 
-    /* ================= 트친 모집 게시판 로직 ================= */
+    /* ================= 튕긴 트친 찾기 게시판 + 댓글 로직 ================= */
     function loadBoardPosts() {
       try {
         var raw = localStorage.getItem(BOARD_STORAGE_KEY);
         var parsed = raw ? JSON.parse(raw) : [];
-        boardPosts = Array.isArray(parsed) ? parsed : [];
+        boardPosts = Array.isArray(parsed)
+          ? parsed.map(function(p) {
+              return Object.assign({}, p, {
+                comments: Array.isArray(p.comments) ? p.comments : []
+              });
+            })
+          : [];
       } catch (e) {
         boardPosts = [];
       }
@@ -939,20 +983,6 @@
       } else {
         el.textContent = msg;
         el.classList.remove("hidden");
-      }
-    }
-
-    function renderBoardUnitOptions() {
-      var select = document.getElementById("boardUnitSelect");
-      if (!select) return;
-      var prevVal = select.value;
-      var html = "";
-      LOGO_UNITS.forEach(function(unit) {
-        html += '<option value="' + escapeHtml(unit) + '">' + escapeHtml(getUnitDisplayLabel(unit)) + "</option>";
-      });
-      select.innerHTML = html;
-      if (prevVal && LOGO_UNITS.indexOf(prevVal) !== -1) {
-        select.value = prevVal;
       }
     }
 
@@ -989,7 +1019,10 @@
 
       var filtered = boardFilterUnit === "ALL"
         ? boardPosts
-        : boardPosts.filter(function(p) { return p.unit === boardFilterUnit; });
+        : boardPosts.filter(function(p) {
+            var postUnits = Array.isArray(p.units) && p.units.length ? p.units : [p.unit || OTHER_OPTION_KEY];
+            return postUnits.indexOf(boardFilterUnit) !== -1;
+          });
 
       if (countBadge) {
         countBadge.textContent = t("boardCount", filtered.length);
@@ -1006,12 +1039,29 @@
       var html = "";
       filtered.forEach(function(post) {
         var isMine = post.authorId === myClientId;
-        var unitLabel = getUnitDisplayLabel(post.unit || OTHER_OPTION_KEY);
+        var postUnits = Array.isArray(post.units) && post.units.length ? post.units : [post.unit || OTHER_OPTION_KEY];
+        var unitBadgeText = formatSelectedLabel(postUnits) || getUnitDisplayLabel(OTHER_OPTION_KEY);
+        var comments = Array.isArray(post.comments) ? post.comments : [];
+
+        var commentsHtml = "";
+        if (!comments.length) {
+          commentsHtml =
+            '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
+        } else {
+          comments.forEach(function(c) {
+            commentsHtml +=
+              '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
+                '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
+                '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
+              "</div>";
+          });
+        }
+
         html +=
-          '<article class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-2">' +
+          '<article class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<div class="flex items-center gap-1.5 min-w-0">' +
-                '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitLabel) + "</span>" +
+                '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
                 '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
               "</div>" +
               (isMine
@@ -1019,9 +1069,14 @@
                 : "") +
             "</div>" +
             '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
-            (post.contact
-              ? '<p class="text-[11px] font-bold text-sky-700 bg-sky-50/80 border border-sky-100 rounded-lg px-2.5 py-1.5 break-all"><i class="fa-solid fa-link mr-1"></i>' + escapeHtml(post.contact) + "</p>"
-              : "") +
+            '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
+              '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
+              '<div class="space-y-1.5">' + commentsHtml + "</div>" +
+              '<form onsubmit="handleAddBoardComment(event, \'' + post.id + '\')" class="flex items-center gap-1.5 pt-1">' +
+                '<input type="text" id="commentInput-' + post.id + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
+                '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
+              "</form>" +
+            "</div>" +
           "</article>";
       });
 
@@ -1032,11 +1087,7 @@
       event.preventDefault();
       setBoardNotice("");
 
-      var nickInput = document.getElementById("boardNickInput");
-      var unitSelect = document.getElementById("boardUnitSelect");
-      var contactInput = document.getElementById("boardContactInput");
       var contentInput = document.getElementById("boardContentInput");
-
       var content = (contentInput.value || "").trim();
       if (!content) {
         setBoardNotice(t("boardNeedContent"));
@@ -1045,17 +1096,16 @@
       }
 
       syncSelectionStateUI();
-      var nick = (nickInput.value || "").trim() || myNickname;
-      var unit = unitSelect.value || (selectedUnits[0] || OTHER_OPTION_KEY);
-      var contact = (contactInput.value || "").trim();
+      var postUnits = selectedUnits.length ? selectedUnits.slice(0, MAX_SELECTED_UNITS) : [];
 
       var post = {
         id: "post-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
         authorId: myClientId,
-        nick: nick,
-        unit: unit,
-        contact: contact,
+        nick: myNickname,
+        units: postUnits,
+        unit: postUnits[0] || OTHER_OPTION_KEY,
         content: content,
+        comments: [],
         createdAt: Date.now()
       };
 
@@ -1065,7 +1115,35 @@
       renderBoardPosts();
 
       contentInput.value = "";
-      contactInput.value = "";
+    }
+
+    function handleAddBoardComment(event, postId) {
+      event.preventDefault();
+      var input = document.getElementById("commentInput-" + postId);
+      if (!input) return;
+      var text = (input.value || "").trim();
+      if (!text) return;
+
+      syncSelectionStateUI();
+
+      for (var i = 0; i < boardPosts.length; i++) {
+        if (boardPosts[i].id === postId) {
+          if (!Array.isArray(boardPosts[i].comments)) {
+            boardPosts[i].comments = [];
+          }
+          boardPosts[i].comments.push({
+            id: "cmt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5),
+            authorId: myClientId,
+            authorNick: myNickname,
+            text: text,
+            createdAt: Date.now()
+          });
+          break;
+        }
+      }
+
+      saveBoardPosts();
+      renderBoardPosts();
     }
 
     function deleteBoardPost(postId) {
