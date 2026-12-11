@@ -183,9 +183,15 @@
             <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기</h2>
             <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.</p>
           </div>
-          <span id="boardCountBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 shrink-0">
-            0개 글
-          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="boardRefreshBtn" onclick="refreshBoard()" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-extrabold transition inline-flex items-center gap-1 cursor-pointer">
+              <i id="boardRefreshIcon" class="fa-solid fa-rotate-right text-[10px]"></i>
+              <span id="boardRefreshLabel">새로고침</span>
+            </button>
+            <span id="boardCountBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+              0개 글
+            </span>
+          </div>
         </div>
 
         <!-- 선택된 유닛 기반 ~P 표시 -->
@@ -209,7 +215,7 @@
 
           <div class="flex items-center justify-end">
             <button type="submit" id="boardSubmitBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition cursor-pointer">
-              튕긴 트친 찾기 글 올리기
+              글 올리기
             </button>
           </div>
         </form>
@@ -221,7 +227,10 @@
         <div id="boardFilterChips" class="flex items-center gap-1.5"></div>
       </div>
 
-      <!-- 게시글 + 댓글 목록 -->
+      <!-- 내 글 상단 고정 영역 -->
+      <div id="boardMyPostList" class="space-y-2.5"></div>
+
+      <!-- 전체/필터 게시글 + 댓글 목록 -->
       <div id="boardPostList" class="space-y-2.5"></div>
     </section>
 
@@ -284,13 +293,15 @@
         meTag: " (나)",
         boardHeading: "튕긴 트친 찾기",
         boardSubheading: "채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.",
+        boardRefresh: "새로고침",
         boardNickLabel: "작성자 표시",
         boardUnitSelectHint: "내 유닛 (최대 2개):",
         boardCount: function(n) { return n + "개 글"; },
         boardContentPlaceholder: "튕기기 직전 나눈 얘기나 찾고 싶은 상대 특징을 적어 주세요.",
-        boardSubmit: "튕긴 트친 찾기 글 올리기",
+        boardSubmit: "글 올리기",
         boardFilterLabel: "유닛 필터:",
         boardFilterAll: "전체",
+        boardPinnedTag: "내 글 고정",
         boardEmpty: "아직 올라온 튕긴 트친 찾기 글이 없어요. 첫 글을 남겨 보세요!",
         boardDelete: "삭제",
         boardNeedContent: "내용을 입력해 주세요.",
@@ -341,13 +352,15 @@
         meTag: " (自分)",
         boardHeading: "再接続P探し",
         boardSubheading: "通信切れや退出で離れた相手を探して、コメントでつなぎ直しましょう。",
+        boardRefresh: "更新",
         boardNickLabel: "表示名",
         boardUnitSelectHint: "ユニット（最大2つ）:",
         boardCount: function(n) { return n + "件"; },
         boardContentPlaceholder: "切れる直前の話題や探している相手の特徴を書いてください。",
-        boardSubmit: "再接続P探しを投稿",
+        boardSubmit: "投稿する",
         boardFilterLabel: "ユニット:",
         boardFilterAll: "すべて",
+        boardPinnedTag: "自分の投稿",
         boardEmpty: "まだ投稿がありません。離れた相手を探す投稿を書いてみましょう！",
         boardDelete: "削除",
         boardNeedContent: "内容を入力してください。",
@@ -398,13 +411,15 @@
         meTag: " (You)",
         boardHeading: "Reconnect P Finder",
         boardSubheading: "Find a P you got disconnected from and reply in comments to reconnect.",
+        boardRefresh: "Refresh",
         boardNickLabel: "Display Name",
         boardUnitSelectHint: "My Units (Max 2):",
         boardCount: function(n) { return n + " posts"; },
         boardContentPlaceholder: "Share what you were talking about before disconnecting.",
-        boardSubmit: "Post Reconnect Note",
+        boardSubmit: "Post",
         boardFilterLabel: "Unit:",
         boardFilterAll: "All",
+        boardPinnedTag: "My Post",
         boardEmpty: "No reconnect posts yet. Leave a note to find your disconnected partner!",
         boardDelete: "Delete",
         boardNeedContent: "Please enter a message.",
@@ -495,6 +510,7 @@
         boardView.classList.remove("hidden");
         boardBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-500 text-white shadow-2xs";
         randomBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70";
+        loadBoardPosts();
         syncSelectionStateUI();
         renderBoardUnitGrid();
         renderBoardFilterChips();
@@ -676,6 +692,7 @@
 
       document.getElementById("boardHeading").textContent = t("boardHeading");
       document.getElementById("boardSubheading").textContent = t("boardSubheading");
+      document.getElementById("boardRefreshLabel").textContent = t("boardRefresh");
       document.getElementById("boardNickLabel").textContent = t("boardNickLabel");
       document.getElementById("boardUnitSelectHint").textContent = t("boardUnitSelectHint");
       document.getElementById("boardContentInput").placeholder = t("boardContentPlaceholder");
@@ -963,7 +980,7 @@
       input.focus();
     }
 
-    /* ================= 튕긴 트친 찾기 + 댓글 로직 ================= */
+    /* ================= 튕긴 트친 찾기 + 내 글 상단 고정 + 댓글 로직 ================= */
     function loadBoardPosts() {
       try {
         var raw = localStorage.getItem(BOARD_STORAGE_KEY);
@@ -984,6 +1001,18 @@
       try {
         localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardPosts));
       } catch (e) {}
+    }
+
+    function refreshBoard() {
+      var icon = document.getElementById("boardRefreshIcon");
+      if (icon) {
+        icon.classList.add("fa-spin");
+        setTimeout(function() {
+          icon.classList.remove("fa-spin");
+        }, 350);
+      }
+      loadBoardPosts();
+      renderBoardPosts();
     }
 
     function setBoardNotice(msg) {
@@ -1024,23 +1053,85 @@
       renderBoardPosts();
     }
 
-    function renderBoardPosts() {
-      var listEl = document.getElementById("boardPostList");
-      var countBadge = document.getElementById("boardCountBadge");
-      if (!listEl) return;
+    function buildPostCardHtml(post, isPinnedMine) {
+      var isMine = post.authorId === myClientId;
+      var postUnits = Array.isArray(post.units) && post.units.length ? post.units : [post.unit || OTHER_OPTION_KEY];
+      var unitBadgeText = formatSelectedLabel(postUnits) || getUnitDisplayLabel(OTHER_OPTION_KEY);
+      var comments = Array.isArray(post.comments) ? post.comments : [];
 
-      var filtered = boardFilterUnit === "ALL"
-        ? boardPosts
-        : boardPosts.filter(function(p) {
-            var postUnits = Array.isArray(p.units) && p.units.length ? p.units : [p.unit || OTHER_OPTION_KEY];
-            return postUnits.indexOf(boardFilterUnit) !== -1;
-          });
-
-      if (countBadge) {
-        countBadge.textContent = t("boardCount", filtered.length);
+      var commentsHtml = "";
+      if (!comments.length) {
+        commentsHtml =
+          '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
+      } else {
+        comments.forEach(function(c) {
+          commentsHtml +=
+            '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
+              '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
+              '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
+            "</div>";
+        });
       }
 
-      if (!filtered.length) {
+      var cardBorderClass = isPinnedMine
+        ? "bg-sky-50/60 rounded-2xl p-4 border-2 border-sky-300 soft-card space-y-3"
+        : "bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3";
+
+      return (
+        '<article class="' + cardBorderClass + '">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
+              (isPinnedMine
+                ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 shrink-0"><i class="fa-solid fa-thumbtack mr-0.5 text-[9px]"></i>' + escapeHtml(t("boardPinnedTag")) + "</span>"
+                : "") +
+              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
+              '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
+            "</div>" +
+            (isMine
+              ? '<button type="button" onclick="deleteBoardPost(\'' + post.id + '\')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 shrink-0 transition cursor-pointer">' + escapeHtml(t("boardDelete")) + "</button>"
+              : "") +
+          "</div>" +
+          '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
+          '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
+            '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
+            '<div class="space-y-1.5">' + commentsHtml + "</div>" +
+            '<form onsubmit="handleAddBoardComment(event, \'' + post.id + '\')" class="flex items-center gap-1.5 pt-1">' +
+              '<input type="text" id="commentInput-' + post.id + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
+              '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
+            "</form>" +
+          "</div>" +
+        "</article>"
+      );
+    }
+
+    function renderBoardPosts() {
+      var myListEl = document.getElementById("boardMyPostList");
+      var listEl = document.getElementById("boardPostList");
+      var countBadge = document.getElementById("boardCountBadge");
+      if (!myListEl || !listEl) return;
+
+      var myPosts = boardPosts.filter(function(p) {
+        return p.authorId === myClientId;
+      });
+
+      var otherFiltered = boardPosts.filter(function(p) {
+        if (p.authorId === myClientId) return false;
+        if (boardFilterUnit === "ALL") return true;
+        var postUnits = Array.isArray(p.units) && p.units.length ? p.units : [p.unit || OTHER_OPTION_KEY];
+        return postUnits.indexOf(boardFilterUnit) !== -1;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = t("boardCount", myPosts.length + otherFiltered.length);
+      }
+
+      var myHtml = "";
+      myPosts.forEach(function(post) {
+        myHtml += buildPostCardHtml(post, true);
+      });
+      myListEl.innerHTML = myHtml;
+
+      if (!otherFiltered.length && !myPosts.length) {
         listEl.innerHTML =
           '<div class="bg-white rounded-2xl p-6 border border-sky-100 soft-card text-center text-xs font-bold text-slate-400">' +
           escapeHtml(t("boardEmpty")) +
@@ -1048,51 +1139,11 @@
         return;
       }
 
-      var html = "";
-      filtered.forEach(function(post) {
-        var isMine = post.authorId === myClientId;
-        var postUnits = Array.isArray(post.units) && post.units.length ? post.units : [post.unit || OTHER_OPTION_KEY];
-        var unitBadgeText = formatSelectedLabel(postUnits) || getUnitDisplayLabel(OTHER_OPTION_KEY);
-        var comments = Array.isArray(post.comments) ? post.comments : [];
-
-        var commentsHtml = "";
-        if (!comments.length) {
-          commentsHtml =
-            '<p class="text-[11px] text-slate-400 py-1">' + escapeHtml(t("boardNoComment")) + "</p>";
-        } else {
-          comments.forEach(function(c) {
-            commentsHtml +=
-              '<div class="bg-sky-50/70 border border-sky-100/80 rounded-xl px-3 py-2 space-y-0.5">' +
-                '<div class="text-[10px] font-extrabold text-sky-800">' + escapeHtml(c.authorNick || t("defaultMyNick")) + "</div>" +
-                '<div class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(c.text) + "</div>" +
-              "</div>";
-          });
-        }
-
-        html +=
-          '<article class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3">' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<div class="flex items-center gap-1.5 min-w-0">' +
-                '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 shrink-0">' + escapeHtml(unitBadgeText) + "</span>" +
-                '<span class="text-xs font-extrabold text-slate-800 truncate">' + escapeHtml(post.nick) + "</span>" +
-              "</div>" +
-              (isMine
-                ? '<button type="button" onclick="deleteBoardPost(\'' + post.id + '\')" class="text-[11px] font-bold text-rose-500 hover:text-rose-600 shrink-0">' + escapeHtml(t("boardDelete")) + "</button>"
-                : "") +
-            "</div>" +
-            '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
-            '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
-              '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
-              '<div class="space-y-1.5">' + commentsHtml + "</div>" +
-              '<form onsubmit="handleAddBoardComment(event, \'' + post.id + '\')" class="flex items-center gap-1.5 pt-1">' +
-                '<input type="text" id="commentInput-' + post.id + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
-                '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
-              "</form>" +
-            "</div>" +
-          "</article>";
+      var otherHtml = "";
+      otherFiltered.forEach(function(post) {
+        otherHtml += buildPostCardHtml(post, false);
       });
-
-      listEl.innerHTML = html;
+      listEl.innerHTML = otherHtml;
     }
 
     function handleCreateBoardPost(event) {
