@@ -56,7 +56,7 @@
       </button>
       <button type="button" id="tabBoardBtn" onclick="switchTopTab('board')" class="flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-sky-50 text-sky-800 border border-sky-100 hover:bg-sky-100/70">
         <i class="fa-solid fa-rotate-left mr-1"></i>
-        <span id="tabBoardLabel">튕긴 트친 찾기 게시판</span>
+        <span id="tabBoardLabel">튕긴 트친 찾기</span>
       </button>
     </div>
   </header>
@@ -174,13 +174,13 @@
       </section>
     </div>
 
-    <!-- ================= 튕긴 트친 찾기 게시판 영역 ================= -->
+    <!-- ================= 튕긴 트친 찾기 영역 ================= -->
     <section id="boardView" class="hidden space-y-3.5">
       <!-- 글 작성 카드 -->
       <div class="bg-white rounded-2xl p-4 border border-sky-100 soft-card space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="space-y-0.5">
-            <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기 게시판</h2>
+            <h2 id="boardHeading" class="text-sm font-extrabold text-sky-950">튕긴 트친 찾기</h2>
             <p id="boardSubheading" class="text-[11px] text-slate-500">채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.</p>
           </div>
           <span id="boardCountBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 shrink-0">
@@ -196,10 +196,10 @@
           </span>
         </div>
 
-        <!-- 유닛 선택 버튼 (최대 2개) -->
-        <div class="space-y-1.5">
-          <p id="boardUnitSelectHint" class="text-[11px] font-bold text-slate-500">내 유닛 선택 (최대 2개 · 미선택 시 앙스타 P)</p>
-          <div id="boardUnitGrid" class="grid grid-cols-2 gap-2"></div>
+        <!-- 내 유닛 선택 가로 바 (최대 2개) -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+          <span id="boardUnitSelectHint" class="text-[11px] font-extrabold text-slate-500 shrink-0">내 유닛 (최대 2개):</span>
+          <div id="boardUnitGrid" class="flex items-center gap-1.5"></div>
         </div>
 
         <form id="boardPostForm" onsubmit="handleCreateBoardPost(event)" class="space-y-2.5">
@@ -209,7 +209,7 @@
 
           <div class="flex items-center justify-end">
             <button type="submit" id="boardSubmitBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition cursor-pointer">
-              찾기 글 올리기
+              튕긴 트친 찾기 글 올리기
             </button>
           </div>
         </form>
@@ -247,7 +247,7 @@
         pageTitle: "[테스트] 랜덤 앙스타 트친 찾기",
         appTitle: "[테스트] 랜덤 앙스타 트친 찾기",
         tabRandom: "1:1 랜덤 트친 찾기",
-        tabBoard: "튕긴 트친 찾기 게시판",
+        tabBoard: "튕긴 트친 찾기",
         wsConnecting: "연결 중",
         wsConnected: "WS 연결됨",
         wsDisconnected: "재연결 중",
@@ -282,16 +282,16 @@
         inputPlaceholder: "메시지를 입력하세요...",
         send: "전송",
         meTag: " (나)",
-        boardHeading: "튕긴 트친 찾기 게시판",
+        boardHeading: "튕긴 트친 찾기",
         boardSubheading: "채팅 중 튕겼거나 끊긴 상대를 찾고 댓글로 다시 이어져 보세요.",
         boardNickLabel: "작성자 표시",
-        boardUnitSelectHint: "내 유닛 선택 (최대 2개 · 미선택 시 앙스타 P)",
+        boardUnitSelectHint: "내 유닛 (최대 2개):",
         boardCount: function(n) { return n + "개 글"; },
         boardContentPlaceholder: "튕기기 직전 나눈 얘기나 찾고 싶은 상대 특징을 적어 주세요.",
-        boardSubmit: "찾기 글 올리기",
+        boardSubmit: "튕긴 트친 찾기 글 올리기",
         boardFilterLabel: "유닛 필터:",
         boardFilterAll: "전체",
-        boardEmpty: "아직 올라온 찾기 글이 없어요. 튕긴 상대를 찾는 글을 남겨 보세요!",
+        boardEmpty: "아직 올라온 튕긴 트친 찾기 글이 없어요. 첫 글을 남겨 보세요!",
         boardDelete: "삭제",
         boardNeedContent: "내용을 입력해 주세요.",
         boardCommentPlaceholder: "상대에게 남길 댓글을 입력하세요...",
@@ -304,7 +304,7 @@
         pageTitle: "[テスト] ランダムあんスタP友達探し",
         appTitle: "[テスト] ランダムあんスタP友達探し",
         tabRandom: "1:1 ランダム探し",
-        tabBoard: "再接続P探し掲示板",
+        tabBoard: "再接続P探し",
         wsConnecting: "接続中",
         wsConnected: "WS接続済",
         wsDisconnected: "再接続中",
@@ -339,13 +339,13 @@
         inputPlaceholder: "メッセージを入力してください...",
         send: "送信",
         meTag: " (自分)",
-        boardHeading: "再接続P探し掲示板",
+        boardHeading: "再接続P探し",
         boardSubheading: "通信切れや退出で離れた相手を探して、コメントでつなぎ直しましょう。",
         boardNickLabel: "表示名",
-        boardUnitSelectHint: "ユニット選択（最大2つ・未選択はあんスタ P）",
+        boardUnitSelectHint: "ユニット（最大2つ）:",
         boardCount: function(n) { return n + "件"; },
         boardContentPlaceholder: "切れる直前の話題や探している相手の特徴を書いてください。",
-        boardSubmit: "投稿する",
+        boardSubmit: "再接続P探しを投稿",
         boardFilterLabel: "ユニット:",
         boardFilterAll: "すべて",
         boardEmpty: "まだ投稿がありません。離れた相手を探す投稿を書いてみましょう！",
@@ -361,7 +361,7 @@
         pageTitle: "[Test] Random Enstars P Finder",
         appTitle: "[Test] Random Enstars P Finder",
         tabRandom: "1:1 Random Match",
-        tabBoard: "Reconnect P Board",
+        tabBoard: "Reconnect P Finder",
         wsConnecting: "Connecting",
         wsConnected: "WS Online",
         wsDisconnected: "Reconnecting",
@@ -396,16 +396,16 @@
         inputPlaceholder: "Type a message...",
         send: "Send",
         meTag: " (You)",
-        boardHeading: "Reconnect P Board",
+        boardHeading: "Reconnect P Finder",
         boardSubheading: "Find a P you got disconnected from and reply in comments to reconnect.",
         boardNickLabel: "Display Name",
-        boardUnitSelectHint: "Select units (Max 2 · Default: Enstars P)",
+        boardUnitSelectHint: "My Units (Max 2):",
         boardCount: function(n) { return n + " posts"; },
         boardContentPlaceholder: "Share what you were talking about before disconnecting.",
-        boardSubmit: "Post",
+        boardSubmit: "Post Reconnect Note",
         boardFilterLabel: "Unit:",
         boardFilterAll: "All",
-        boardEmpty: "No posts yet. Leave a note to find your disconnected partner!",
+        boardEmpty: "No reconnect posts yet. Leave a note to find your disconnected partner!",
         boardDelete: "Delete",
         boardNeedContent: "Please enter a message.",
         boardCommentPlaceholder: "Write a comment...",
@@ -737,33 +737,30 @@
       }
     }
 
-    function buildUnitButtonHtml(unit, clickHandlerName) {
-      var idx = selectedUnits.indexOf(unit);
-      var isSelected = idx !== -1;
-      var badgeText = isSelected ? (idx + 1) : "";
-      var displayLabel = getUnitDisplayLabel(unit);
-
-      return (
-        '<button type="button" onclick="' + clickHandlerName + '(\'' + unit.replace(/'/g, "\\'") + '\')" class="px-3.5 py-2.5 rounded-xl border text-left transition flex items-center justify-between ' +
-        (isSelected
-          ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
-          : "bg-sky-50/40 hover:bg-sky-50 text-slate-700 border-sky-100") +
-        '">' +
-          '<span class="text-xs font-extrabold truncate">' + escapeHtml(displayLabel) + "</span>" +
-          (isSelected
-            ? '<span class="ml-1.5 inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded-md">' + badgeText + ' <i class="fa-solid fa-check text-[9px]"></i></span>'
-            : "") +
-        "</button>"
-      );
-    }
-
     function renderUnitButtons() {
       var grid = document.getElementById("unitGrid");
       if (!grid) return;
       var html = "";
+
       LOGO_UNITS.forEach(function(unit) {
-        html += buildUnitButtonHtml(unit, "selectUnit");
+        var idx = selectedUnits.indexOf(unit);
+        var isSelected = idx !== -1;
+        var badgeText = isSelected ? (idx + 1) : "";
+        var displayLabel = getUnitDisplayLabel(unit);
+
+        html +=
+          '<button type="button" onclick="selectUnit(\'' + unit.replace(/'/g, "\\'") + '\')" class="px-3.5 py-2.5 rounded-xl border text-left transition flex items-center justify-between ' +
+          (isSelected
+            ? "bg-sky-500 text-white border-sky-500 shadow-2xs"
+            : "bg-sky-50/40 hover:bg-sky-50 text-slate-700 border-sky-100") +
+          '">' +
+            '<span class="text-xs font-extrabold truncate">' + escapeHtml(displayLabel) + "</span>" +
+            (isSelected
+              ? '<span class="ml-1.5 inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold bg-white/20 px-1.5 py-0.5 rounded-md">' + badgeText + ' <i class="fa-solid fa-check text-[9px]"></i></span>'
+              : "") +
+          "</button>";
       });
+
       grid.innerHTML = html;
     }
 
@@ -771,9 +768,24 @@
       var grid = document.getElementById("boardUnitGrid");
       if (!grid) return;
       var html = "";
+
       LOGO_UNITS.forEach(function(unit) {
-        html += buildUnitButtonHtml(unit, "selectUnit");
+        var idx = selectedUnits.indexOf(unit);
+        var isSelected = idx !== -1;
+        var badgeText = isSelected ? (idx + 1) : "";
+        var displayLabel = getUnitDisplayLabel(unit);
+
+        html +=
+          '<button type="button" onclick="selectUnit(\'' + unit.replace(/'/g, "\\'") + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 transition inline-flex items-center gap-1 ' +
+          (isSelected
+            ? "bg-sky-500 text-white"
+            : "bg-sky-50 text-slate-600 border border-sky-100 hover:bg-sky-100/70") +
+          '">' +
+            "<span>" + escapeHtml(displayLabel) + "</span>" +
+            (isSelected ? '<span class="text-[10px] opacity-90">(' + badgeText + ")</span>" : "") +
+          "</button>";
       });
+
       grid.innerHTML = html;
     }
 
@@ -951,7 +963,7 @@
       input.focus();
     }
 
-    /* ================= 튕긴 트친 찾기 게시판 + 댓글 로직 ================= */
+    /* ================= 튕긴 트친 찾기 + 댓글 로직 ================= */
     function loadBoardPosts() {
       try {
         var raw = localStorage.getItem(BOARD_STORAGE_KEY);
