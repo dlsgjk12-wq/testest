@@ -602,6 +602,15 @@
       return label ? (label + " P") : t("defaultMyNick");
     }
 
+    function isUserTypingCommentNow() {
+      var activeEl = document.activeElement;
+      if (!activeEl || !activeEl.id) return false;
+      if (activeEl.id.indexOf("commentInput-") === 0) {
+        return true;
+      }
+      return false;
+    }
+
     function syncAdminButtonUI() {
       var btn = document.getElementById("adminAuthBtn");
       var label = document.getElementById("adminAuthLabel");
@@ -1019,7 +1028,9 @@
       syncMatchLangModeUI();
       syncMatchUnitModeUI();
       renderBoardFilterChips();
-      renderBoardPosts();
+      if (!isUserTypingCommentNow()) {
+        renderBoardPosts();
+      }
 
       document.getElementById("matchingMyUnit").textContent = t("matchingUnitPrefix") + myNickname;
       document.getElementById("myNickSubHeader").textContent = t("myNickPrefix") + myNickname;
@@ -1352,7 +1363,9 @@
         if (data && data.ok && Array.isArray(data.posts)) {
           boardPosts = data.posts;
           setBoardNotice("");
-          renderBoardPosts();
+          if (!isUserTypingCommentNow()) {
+            renderBoardPosts();
+          }
         }
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
@@ -1461,7 +1474,7 @@
           '<p class="text-xs text-slate-700 whitespace-pre-wrap break-words">' + escapeHtml(post.content) + "</p>" +
           '<div class="pt-2 border-t border-sky-100/80 space-y-2">' +
             '<div class="text-[10px] font-extrabold text-slate-500">' + escapeHtml(t("boardCommentCount", comments.length)) + "</div>" +
-            '<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">' + commentsHtml + "</div>" +
+            '<div data-comments-post-id="' + safePostId + '" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">' + commentsHtml + "</div>" +
             '<form onsubmit="handleAddBoardComment(event, \'' + safePostId + '\')" class="flex items-center gap-1.5 pt-1">' +
               '<input type="text" id="commentInput-' + safePostId + '" maxlength="200" placeholder="' + escapeHtml(t("boardCommentPlaceholder")) + '" class="flex-1 min-w-0 border border-sky-100 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 bg-sky-50/30 focus:outline-none focus:border-sky-300" />' +
               '<button type="submit" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold transition shrink-0 cursor-pointer">' + escapeHtml(t("boardCommentSubmit")) + "</button>" +
@@ -1471,11 +1484,22 @@
       );
     }
 
-    function renderBoardPosts() {
+    function renderBoardPosts(scrollToBottomPostId) {
       var myListEl = document.getElementById("boardMyPostList");
       var listEl = document.getElementById("boardPostList");
       var countBadge = document.getElementById("boardCountBadge");
       if (!myListEl || !listEl) return;
+
+      var prevCommentScrolls = {};
+      var prevDrafts = {};
+      document.querySelectorAll("[data-comments-post-id]").forEach(function(el) {
+        prevCommentScrolls[el.getAttribute("data-comments-post-id")] = el.scrollTop;
+      });
+      document.querySelectorAll('input[id^="commentInput-"]').forEach(function(inp) {
+        if (inp.value) {
+          prevDrafts[inp.id] = inp.value;
+        }
+      });
 
       var myPosts = boardPosts.filter(function(p) {
         return p.authorId === myClientId;
@@ -1503,14 +1527,29 @@
           '<div class="bg-white rounded-2xl p-6 border border-sky-100 soft-card text-center text-xs font-bold text-slate-400">' +
           escapeHtml(t("boardEmpty")) +
           "</div>";
-        return;
+      } else {
+        var otherHtml = "";
+        otherFiltered.forEach(function(post) {
+          otherHtml += buildPostCardHtml(post, false);
+        });
+        listEl.innerHTML = otherHtml;
       }
 
-      var otherHtml = "";
-      otherFiltered.forEach(function(post) {
-        otherHtml += buildPostCardHtml(post, false);
+      Object.keys(prevDrafts).forEach(function(inpId) {
+        var inp = document.getElementById(inpId);
+        if (inp && !inp.value) {
+          inp.value = prevDrafts[inpId];
+        }
       });
-      listEl.innerHTML = otherHtml;
+
+      document.querySelectorAll("[data-comments-post-id]").forEach(function(el) {
+        var pid = el.getAttribute("data-comments-post-id");
+        if (scrollToBottomPostId && pid === scrollToBottomPostId) {
+          el.scrollTop = el.scrollHeight;
+        } else if (prevCommentScrolls[pid] !== undefined) {
+          el.scrollTop = prevCommentScrolls[pid];
+        }
+      });
     }
 
     async function handleCreateBoardPost(event) {
@@ -1585,7 +1624,12 @@
         }
         boardPosts = data.posts;
         expandedPostIds[postId] = true;
-        renderBoardPosts();
+        renderBoardPosts(postId);
+        var nextInput = document.getElementById("commentInput-" + postId);
+        if (nextInput) {
+          nextInput.value = "";
+          nextInput.focus();
+        }
       } catch (e) {
         setBoardNotice(t("rtErrorNotice"));
       }
@@ -1668,7 +1712,9 @@
 
       if (msg.type === "board_updated" && Array.isArray(msg.posts)) {
         boardPosts = msg.posts;
-        renderBoardPosts();
+        if (!isUserTypingCommentNow()) {
+          renderBoardPosts();
+        }
         return;
       }
 
